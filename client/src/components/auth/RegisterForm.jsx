@@ -60,7 +60,11 @@ export default function RegisterForm({
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+        >
           <label className="auth-label">Full name</label>
           <div className="auth-input-wrapper">
             <User size={18} className="shrink-0" />
@@ -75,9 +79,13 @@ export default function RegisterForm({
               required
             />
           </div>
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
           <label className="auth-label">Email address</label>
           <div className="auth-input-wrapper">
             <Mail size={18} className="shrink-0" />
@@ -91,18 +99,22 @@ export default function RegisterForm({
               required
             />
           </div>
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+        >
           <div className="mb-2 flex items-center justify-between">
             <label className="auth-label mb-0">Password</label>
             <span
               className={`text-xs transition-colors ${
                 form.password.length === 0
-                  ? 'text-slate-500'
+                  ? 'text-[#8b93a3]'
                   : passwordReady
                     ? 'text-emerald-400'
-                    : 'text-amber-400'
+                    : 'text-[#ffc06a]'
               }`}
             >
               {form.password.length === 0
@@ -135,7 +147,7 @@ export default function RegisterForm({
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-        </div>
+        </motion.div>
 
         <AnimatePresence>
           {error && (
@@ -171,20 +183,20 @@ export default function RegisterForm({
         </motion.button>
       </form>
 
-      <p className="mt-7 text-center text-sm text-slate-400">
+      <p className="mt-7 text-center text-sm text-[#8b93a3]">
         Already have an account?{' '}
         {onSwitchToLogin ? (
           <button
             type="button"
             onClick={onSwitchToLogin}
-            className="font-medium text-violet-400 transition hover:text-violet-300"
+            className="font-medium text-[#7fabff] transition hover:text-[#ffc06a]"
           >
             Sign in
           </button>
         ) : (
           <Link
             to="/login"
-            className="font-medium text-violet-400 transition hover:text-violet-300"
+            className="font-medium text-[#7fabff] transition hover:text-[#ffc06a]"
           >
             Sign in
           </Link>

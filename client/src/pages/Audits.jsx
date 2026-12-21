@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -13,6 +12,8 @@ import {
 } from 'lucide-react';
 
 import api from '../api/axios';
+import { PageHeader, SpotCard } from '../components/ui/CosmicUI';
+import { trackPointer } from '../utils/spotlight';
 
 function Score({ value }) {
   if (typeof value !== 'number') {
@@ -23,15 +24,15 @@ function Score({ value }) {
     value >= 90
       ? 'text-emerald-300'
       : value >= 75
-        ? 'text-blue-300'
+        ? 'text-[#7fabff]'
         : value >= 50
-          ? 'text-amber-300'
-          : 'text-red-300';
+          ? 'text-[#ffc06a]'
+          : 'text-rose-300';
 
   return (
     <div className="flex items-center gap-2">
       <span className={`text-2xl font-bold ${color}`}>{value}</span>
-      <span className="text-xs text-slate-500">/100</span>
+      <span className="text-xs text-[#8b93a3]">/100</span>
     </div>
   );
 }
@@ -79,72 +80,62 @@ export default function Audits() {
 
   return (
     <div>
-      <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <div className="mb-3 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_12px_#a78bfa]" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-300">
-              SEO intelligence
-            </span>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Audit history.
-          </h1>
-
-          <p className="mt-3 text-sm text-slate-400">
-            Review your website scans, scores and SEO findings.
-          </p>
-        </div>
-
-        <button
-          onClick={() => loadAudits(true)}
-          disabled={loading || refreshing}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#101422] px-5 text-sm text-slate-300 transition hover:bg-white/[0.05] disabled:opacity-50"
-        >
-          <RefreshCw
-            size={16}
-            className={refreshing ? 'animate-spin' : ''}
-          />
-          Refresh
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="SEO intelligence"
+        title="Audit history."
+        description="Review your website scans, category scores, and actionable SEO findings."
+        action={
+          <button
+            type="button"
+            onClick={() => loadAudits(true)}
+            disabled={loading || refreshing}
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#070a10] px-5 text-sm text-slate-300 transition hover:border-white/25 hover:bg-white/[0.04] disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={refreshing ? 'animate-spin text-[#4d8dff]' : ''}
+            />
+            Refresh
+          </button>
+        }
+      />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
-        <div className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-[#101422] p-5">
-          <div className="rounded-xl bg-violet-500/10 p-3 text-violet-300">
+        <SpotCard delay={0} className="trace-line flex items-center gap-4 p-5">
+          <div className="rim rounded-xl p-3 text-[#7fabff]">
             <Activity size={22} />
           </div>
 
           <div>
-            <p className="text-xs text-slate-500">Total audits</p>
+            <p className="text-xs text-[#8b93a3]">Total audits</p>
             <p className="mt-1 text-2xl font-bold text-white">
               {loading ? '—' : audits.length}
             </p>
           </div>
-        </div>
+        </SpotCard>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-[#101422] p-5">
-          <div className="rounded-xl bg-emerald-500/10 p-3 text-emerald-300">
+        <SpotCard delay={0.08} className="trace-line flex items-center gap-4 p-5">
+          <div className="rim rounded-xl p-3 text-[#ffc06a]">
             <Search size={22} />
           </div>
 
           <div>
-            <p className="text-xs text-slate-500">Completed audits</p>
+            <p className="text-xs text-[#8b93a3]">Completed audits</p>
             <p className="mt-1 text-2xl font-bold text-white">
               {loading
                 ? '—'
                 : audits.filter((audit) => audit.status === 'completed').length}
             </p>
           </div>
-        </div>
+        </SpotCard>
       </div>
 
       {error && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-400/20 bg-red-400/[0.06] p-4 text-sm text-red-300">
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-rose-400/25 bg-rose-500/[0.08] p-4 text-sm text-rose-300">
           <AlertCircle size={18} />
           <span className="flex-1">{error}</span>
           <button
+            type="button"
             onClick={() => loadAudits(true)}
             className="font-semibold hover:text-white"
           >
@@ -158,7 +149,7 @@ export default function Audits() {
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-28 animate-pulse rounded-2xl border border-white/[0.06] bg-[#101422]"
+              className="cosmic-card h-28 animate-pulse rounded-2xl"
             />
           ))}
         </div>
@@ -169,14 +160,15 @@ export default function Audits() {
               key={audit._id}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.04 }}
+              transition={{ delay: Math.min(index * 0.04, 0.3), duration: 0.35 }}
               whileHover={{ x: 4 }}
-              className="rounded-2xl border border-white/[0.07] bg-[#101422] p-5 transition hover:border-violet-400/25"
+              onMouseMove={trackPointer}
+              className="spot cosmic-card trace-line rounded-2xl p-5"
             >
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300">
+                    <div className="rim flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#7fabff]">
                       <Globe size={20} />
                     </div>
 
@@ -186,7 +178,7 @@ export default function Audits() {
                           audit.websiteId?.hostname ||
                           'Website'}
                       </h3>
-                      <p className="mt-1 truncate text-xs text-slate-500">
+                      <p className="mt-1 truncate text-xs text-[#8b93a3]">
                         {audit.websiteId?.hostname ||
                           audit.websiteId?.url ||
                           'Website information unavailable'}
@@ -194,7 +186,7 @@ export default function Audits() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+                  <div className="mt-4 flex items-center gap-2 text-xs text-[#8b93a3]">
                     <CalendarDays size={13} />
                     {formatDate(audit.createdAt)}
                     <span className="mx-1">·</span>
@@ -203,8 +195,8 @@ export default function Audits() {
                         audit.status === 'completed'
                           ? 'text-emerald-300'
                           : audit.status === 'failed'
-                            ? 'text-red-300'
-                            : 'text-blue-300'
+                            ? 'text-rose-300'
+                            : 'text-[#7fabff]'
                       }
                     >
                       {audit.status}
@@ -214,7 +206,7 @@ export default function Audits() {
 
                 <div className="flex items-center justify-between gap-5 sm:justify-end">
                   <div>
-                    <p className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">
+                    <p className="mb-1 text-[10px] uppercase tracking-wider text-[#8b93a3]">
                       SEO score
                     </p>
                     <Score value={audit.score} />
@@ -222,7 +214,7 @@ export default function Audits() {
 
                   <Link
                     to={`/audits/${audit._id}`}
-                    className="flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:border-violet-400/30 hover:text-white"
+                    className="rim flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold text-white"
                   >
                     View report
                     <ArrowRight size={14} />
@@ -236,9 +228,9 @@ export default function Audits() {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#101422]/50 px-6 text-center"
+          className="cosmic-card flex min-h-[350px] flex-col items-center justify-center rounded-2xl border-dashed px-6 text-center"
         >
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-400/15 bg-violet-500/10 text-violet-300">
+          <div className="rim mb-5 flex h-16 w-16 items-center justify-center rounded-2xl text-[#7fabff]">
             <Activity size={28} />
           </div>
 
@@ -246,14 +238,14 @@ export default function Audits() {
             No audits yet
           </h2>
 
-          <p className="mt-3 max-w-md text-sm leading-6 text-slate-500">
+          <p className="mt-3 max-w-md text-sm leading-6 text-[#8b93a3]">
             Run your first SEO audit from the Websites page to see your
             website performance and recommendations here.
           </p>
 
           <Link
             to="/websites"
-            className="mt-7 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+            className="rim mt-7 rounded-xl px-5 py-3 text-sm font-semibold text-white"
           >
             Go to websites
           </Link>

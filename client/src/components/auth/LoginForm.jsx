@@ -61,7 +61,11 @@ export default function LoginForm({
           )}
         </AnimatePresence>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+        >
           <label className="auth-label">Email address</label>
 
           <div className="auth-input-wrapper">
@@ -77,12 +81,16 @@ export default function LoginForm({
               required
             />
           </div>
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+        >
           <div className="mb-2 flex justify-between">
             <label className="auth-label mb-0">Password</label>
-            <span className="text-xs text-violet-400">
+            <span className="text-xs text-[#7fabff]">
               Password protected
             </span>
           </div>
@@ -109,7 +117,7 @@ export default function LoginForm({
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-        </div>
+        </motion.div>
 
         <AnimatePresence>
           {error && (
@@ -145,20 +153,20 @@ export default function LoginForm({
         </motion.button>
       </form>
 
-      <p className="mt-7 text-center text-sm text-slate-400">
+      <p className="mt-7 text-center text-sm text-[#8b93a3]">
         Don&apos;t have an account?{' '}
         {onSwitchToRegister ? (
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-medium text-violet-400 transition hover:text-violet-300"
+            className="font-medium text-[#7fabff] transition hover:text-[#ffc06a]"
           >
             Create account
           </button>
         ) : (
           <Link
             to="/register"
-            className="font-medium text-violet-400 transition hover:text-violet-300"
+            className="font-medium text-[#7fabff] transition hover:text-[#ffc06a]"
           >
             Create account
           </Link>

@@ -76,7 +76,7 @@ export default function AddWebsiteModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-md"
+            className="absolute inset-0 cursor-default bg-black/80 backdrop-blur-md"
           />
 
           <motion.div
@@ -84,21 +84,22 @@ export default function AddWebsiteModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 15 }}
             transition={{ type: 'spring', stiffness: 300, damping: 27 }}
-            className="relative my-auto w-full max-w-[490px] overflow-hidden rounded-3xl border border-white/10 bg-[#111625] shadow-2xl shadow-black/50"
+            className="cosmic-card trace-line relative my-auto w-full max-w-[490px] overflow-hidden rounded-3xl shadow-2xl shadow-black/70"
           >
-            <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/20 blur-[90px]" />
+            <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-[#ff8a1f]/15 blur-[90px]" />
+            <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#2f7bff]/20 blur-[90px]" />
 
-            <div className="relative flex items-center justify-between border-b border-white/[0.07] px-6 py-5">
+            <div className="relative flex items-center justify-between border-b border-white/[0.08] px-6 py-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300">
-                  <Globe size={22} />
+                <div className="rim flex h-11 w-11 items-center justify-center rounded-xl text-[#7fabff]">
+                  <Globe size={21} />
                 </div>
 
                 <div>
                   <h2 className="font-semibold text-white">
                     Add a website
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#8b93a3]">
                     Connect a domain to your workspace
                   </p>
                 </div>
@@ -107,6 +108,7 @@ export default function AddWebsiteModal({
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Close modal"
                 className="rounded-xl p-2 text-slate-500 transition hover:bg-white/5 hover:text-white"
               >
                 <X size={19} />
@@ -123,15 +125,15 @@ export default function AddWebsiteModal({
                 onChange={(e) => setName(e.target.value)}
                 maxLength={100}
                 placeholder="My Business Website"
-                className="mb-6 h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-400/60 focus:ring-4 focus:ring-violet-500/10"
+                className="mb-6 h-12 w-full rounded-xl border border-white/10 bg-black/50 px-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-[#4d8dff]/70 focus:ring-4 focus:ring-[#2f7bff]/15"
               />
 
               <label className="mb-2 block text-xs font-semibold text-slate-300">
                 Website URL
               </label>
 
-              <div className="flex h-12 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 transition focus-within:border-violet-400/60 focus-within:ring-4 focus-within:ring-violet-500/10">
-                <Globe size={17} className="shrink-0 text-slate-500" />
+              <div className="flex h-12 items-center gap-3 rounded-xl border border-white/10 bg-black/50 px-4 transition focus-within:border-[#4d8dff]/70 focus-within:ring-4 focus-within:ring-[#2f7bff]/15">
+                <Globe size={17} className="shrink-0 text-[#8b93a3]" />
 
                 <input
                   autoFocus
@@ -144,20 +146,20 @@ export default function AddWebsiteModal({
                 />
               </div>
 
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-[11px] text-[#8b93a3]">
                 You can enter a domain without https:// too.
               </p>
 
               {(validationError || error) && (
-                <div className="mt-4 rounded-xl border border-red-400/20 bg-red-400/[0.07] p-3 text-xs leading-5 text-red-300">
+                <div className="mt-4 rounded-xl border border-rose-400/25 bg-rose-500/[0.08] p-3 text-xs leading-5 text-rose-300">
                   {validationError || error}
                 </div>
               )}
 
-              <div className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-400/10 bg-emerald-400/[0.04] p-3">
+              <div className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-3">
                 <ShieldCheck size={17} className="mt-0.5 shrink-0 text-emerald-300" />
 
-                <p className="text-[11px] leading-5 text-slate-400">
+                <p className="text-[11px] leading-5 text-[#8b93a3]">
                   Your website is linked to your account. Only you can
                   manage it from this workspace.
                 </p>
@@ -166,16 +168,16 @@ export default function AddWebsiteModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rim mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
-                    <LoaderCircle size={17} className="animate-spin" />
+                    <LoaderCircle size={17} className="animate-spin text-[#ffc06a]" />
                     Adding website...
                   </>
                 ) : (
                   <>
-                    <Sparkles size={16} />
+                    <Sparkles size={16} className="text-[#ffc06a]" />
                     Add to workspace
                     <ArrowRight size={16} />
                   </>
