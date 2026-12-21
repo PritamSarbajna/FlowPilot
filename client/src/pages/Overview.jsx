@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Globe, Plus, Activity } from 'lucide-react';
 
 import api from '../api/axios';
+import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import { trackPointer } from '../utils/spotlight';
+import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
 function formatDate(date) {
   if (!date) return '—';
@@ -63,189 +67,277 @@ export default function Overview() {
   const latestCompleted = completedAudits.find((a) => typeof a.score === 'number') || null;
 
   return (
-    <div>
+    <div className="space-y-5 p-4 sm:p-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-neutral-800 px-6 py-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+      >
         <div>
-          <h1 className="text-base font-semibold text-white">Overview</h1>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <h1 className="text-lg font-semibold tracking-tight text-white">Overview</h1>
+          <p className="mt-0.5 text-xs text-[#8b93a3]">
             Monitored domains and recent SEO audit activity
           </p>
         </div>
 
-        <Link
-          to="/websites"
-          className="ws-primary inline-flex h-8 w-fit items-center gap-1.5 rounded px-3 text-xs font-medium"
+        <motion.div whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY} className="w-fit">
+          <Link
+            to="/websites"
+            className="ws-primary inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium"
+          >
+            <Plus size={13} />
+            Add website
+          </Link>
+        </motion.div>
+      </motion.div>
+
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-xs text-rose-300"
+          >
+            {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Real-value KPI cards */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <motion.div
+          custom={0}
+          initial="hidden"
+          animate="visible"
+          variants={CARD_VARIANTS}
+          whileHover={{ y: -3 }}
+          onMouseMove={trackPointer}
+          className="spot ws-card trace-line rounded-xl px-5 py-4"
         >
-          <Plus size={13} />
-          Add website
-        </Link>
-      </div>
-
-      {error && (
-        <div className="border-b border-neutral-800 bg-red-950/30 px-6 py-3 text-xs text-red-300">
-          {error}
-        </div>
-      )}
-
-      {/* Edge-to-edge metric strip */}
-      <div className="grid divide-y divide-neutral-800 border-b border-neutral-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Websites</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {websiteCount === null ? '—' : websiteCount}
+          <p className="text-xs text-[#8b93a3]">Websites</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-white">
+            <AnimatedNumber value={websiteCount} />
           </p>
-        </div>
+        </motion.div>
 
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Completed audits</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {!auditsLoaded ? '—' : completedAudits.length}
+        <motion.div
+          custom={1}
+          initial="hidden"
+          animate="visible"
+          variants={CARD_VARIANTS}
+          whileHover={{ y: -3 }}
+          onMouseMove={trackPointer}
+          className="spot ws-card trace-line rounded-xl px-5 py-4"
+        >
+          <p className="text-xs text-[#8b93a3]">Completed audits</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-white">
+            {auditsLoaded ? <AnimatedNumber value={completedAudits.length} /> : '—'}
           </p>
-        </div>
+        </motion.div>
 
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Latest SEO score</p>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold tracking-tight tabular-nums text-white">
-              {!auditsLoaded
-                ? '—'
-                : latestCompleted
-                  ? `${latestCompleted.score}/100`
-                  : '—'}
+        <motion.div
+          custom={2}
+          initial="hidden"
+          animate="visible"
+          variants={CARD_VARIANTS}
+          whileHover={{ y: -3 }}
+          onMouseMove={trackPointer}
+          className="spot ws-card trace-line rounded-xl px-5 py-4"
+        >
+          <p className="text-xs text-[#8b93a3]">Latest SEO score</p>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-semibold tracking-tight tabular-nums text-[#7fabff]">
+              {!auditsLoaded ? (
+                '—'
+              ) : latestCompleted ? (
+                <AnimatedNumber value={latestCompleted.score} suffix="/100" />
+              ) : (
+                '—'
+              )}
             </span>
             {latestCompleted?.websiteId?.hostname && (
-              <span className="truncate font-mono text-xs text-neutral-500">
+              <span className="truncate font-mono text-xs text-[#8b93a3]">
                 {latestCompleted.websiteId.hostname}
               </span>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Edge-to-edge 2-pane split */}
-      <div className="grid divide-y divide-neutral-800 border-b border-neutral-800 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      {/* 2-column workspace panels */}
+      <div className="grid gap-5 lg:grid-cols-2">
         {/* Websites pane */}
-        <section className="min-w-0">
-          <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-3">
-            <h2 className="text-xs font-medium text-neutral-300">Monitored websites</h2>
+        <motion.section
+          custom={3}
+          initial="hidden"
+          animate="visible"
+          variants={CARD_VARIANTS}
+          className="ws-card min-w-0 overflow-hidden rounded-xl"
+        >
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+            <h2 className="text-xs font-medium text-slate-200">Monitored websites</h2>
             <Link
               to="/websites"
-              className="inline-flex items-center gap-1 text-xs text-neutral-500 transition hover:text-white"
+              className="group inline-flex items-center gap-1 text-xs text-[#7fabff] transition hover:text-white"
             >
-              Manage <ArrowRight size={12} />
+              Manage <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
           {websites.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-              <Globe className="text-neutral-600" size={20} />
-              <p className="mt-2.5 text-xs font-medium text-neutral-300">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3, ease: EASE_OUT }}
+              className="flex flex-col items-center justify-center px-6 py-14 text-center"
+            >
+              <Globe className="text-[#4d8dff]" size={20} />
+              <p className="mt-2.5 text-xs font-medium text-slate-200">
                 No websites connected
               </p>
-              <Link
-                to="/websites"
-                className="ws-secondary mt-3 inline-flex h-7 items-center gap-1 rounded px-2.5 text-xs font-medium"
-              >
-                <Plus size={12} /> Add website
-              </Link>
-            </div>
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="mt-3">
+                <Link
+                  to="/websites"
+                  className="ws-secondary inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
+                >
+                  <Plus size={12} /> Add website
+                </Link>
+              </motion.div>
+            </motion.div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-neutral-800/80 text-neutral-500">
-                    <th className="px-6 py-2.5 font-medium">Domain</th>
+                  <tr className="border-b border-white/[0.06] text-[#8b93a3]">
+                    <th className="px-5 py-2.5 font-medium">Domain</th>
                     <th className="px-4 py-2.5 font-medium">Schedule</th>
-                    <th className="px-6 py-2.5 text-right font-medium">Status</th>
+                    <th className="px-5 py-2.5 text-right font-medium">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-800/70">
-                  {websites.slice(0, 6).map((site) => (
-                    <tr key={site._id} className="transition hover:bg-neutral-900/50">
-                      <td className="px-6 py-3">
-                        <p className="max-w-44 truncate font-medium text-neutral-200">
+                <tbody className="divide-y divide-white/[0.06]">
+                  {websites.slice(0, 6).map((site, idx) => (
+                    <motion.tr
+                      key={site._id}
+                      custom={idx}
+                      initial="hidden"
+                      animate="visible"
+                      variants={ROW_VARIANTS}
+                      className="transition-colors hover:bg-white/[0.03]"
+                    >
+                      <td className="px-5 py-3">
+                        <p className="max-w-44 truncate font-medium text-slate-200">
                           {site.name || site.hostname}
                         </p>
-                        <p className="max-w-44 truncate font-mono text-[11px] text-neutral-500">
+                        <p className="max-w-44 truncate font-mono text-[11px] text-[#8b93a3]">
                           {site.hostname}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-neutral-400">
+                      <td className="px-4 py-3 text-[#8b93a3]">
                         {formatSchedule(site.scheduleMinutes)}
                       </td>
-                      <td className="px-6 py-3 text-right">
-                        <span className="inline-flex items-center gap-1.5 capitalize text-neutral-300">
-                          <span
+                      <td className="px-5 py-3 text-right">
+                        <span className="inline-flex items-center gap-1.5 capitalize text-slate-300">
+                          <motion.span
+                            animate={
+                              site.lastAuditStatus === 'running'
+                                ? { scale: [1, 1.5, 1], opacity: [0.6, 1, 0.6] }
+                                : undefined
+                            }
+                            transition={{ duration: 1.3, repeat: Infinity }}
                             className={`h-1.5 w-1.5 rounded-full ${
                               site.lastAuditStatus === 'completed'
-                                ? 'bg-emerald-500'
+                                ? 'bg-emerald-400'
                                 : site.lastAuditStatus === 'failed'
-                                  ? 'bg-red-500'
-                                  : 'bg-neutral-600'
+                                  ? 'bg-rose-400'
+                                  : 'bg-[#4d8dff]'
                             }`}
                           />
                           {site.lastAuditStatus || 'Idle'}
                         </span>
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-        </section>
+        </motion.section>
 
         {/* Recent audits pane */}
-        <section className="min-w-0">
-          <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-3">
-            <h2 className="text-xs font-medium text-neutral-300">Recent audits</h2>
+        <motion.section
+          custom={4}
+          initial="hidden"
+          animate="visible"
+          variants={CARD_VARIANTS}
+          className="ws-card min-w-0 overflow-hidden rounded-xl"
+        >
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+            <h2 className="text-xs font-medium text-slate-200">Recent audits</h2>
             <Link
               to="/audits"
-              className="inline-flex items-center gap-1 text-xs text-neutral-500 transition hover:text-white"
+              className="group inline-flex items-center gap-1 text-xs text-[#7fabff] transition hover:text-white"
             >
-              View all <ArrowRight size={12} />
+              View all <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
           {audits.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-              <Activity className="text-neutral-600" size={20} />
-              <p className="mt-2.5 text-xs font-medium text-neutral-300">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3, ease: EASE_OUT }}
+              className="flex flex-col items-center justify-center px-6 py-14 text-center"
+            >
+              <Activity className="text-[#4d8dff]" size={20} />
+              <p className="mt-2.5 text-xs font-medium text-slate-200">
                 No audits executed yet
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-[#8b93a3]">
                 Run a scan from Websites to view diagnostic reports.
               </p>
-            </div>
+            </motion.div>
           ) : (
-            <div className="divide-y divide-neutral-800/70">
-              {audits.slice(0, 6).map((audit) => (
-                <Link
+            <div className="divide-y divide-white/[0.06]">
+              {audits.slice(0, 6).map((audit, idx) => (
+                <motion.div
                   key={audit._id}
-                  to={`/audits/${audit._id}`}
-                  className="flex items-center justify-between gap-4 px-6 py-3 transition hover:bg-neutral-900/50"
+                  custom={idx}
+                  initial="hidden"
+                  animate="visible"
+                  variants={ROW_VARIANTS}
+                  whileHover={{ x: 3 }}
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-neutral-200">
-                      {audit.websiteId?.name || audit.websiteId?.hostname || 'Website'}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-neutral-500">
-                      {formatDate(audit.createdAt)} · <span className="capitalize">{audit.status}</span>
-                    </p>
-                  </div>
+                  <Link
+                    to={`/audits/${audit._id}`}
+                    className="group flex items-center justify-between gap-4 px-5 py-3 transition hover:bg-white/[0.03]"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-slate-200 transition-colors group-hover:text-white">
+                        {audit.websiteId?.name || audit.websiteId?.hostname || 'Website'}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#8b93a3]">
+                        {formatDate(audit.createdAt)} · <span className="capitalize">{audit.status}</span>
+                      </p>
+                    </div>
 
-                  <div className="flex shrink-0 items-center gap-2.5">
-                    <span className="font-mono text-xs font-medium text-neutral-200">
-                      {typeof audit.score === 'number' ? `${audit.score}/100` : '—'}
-                    </span>
-                    <ArrowRight size={12} className="text-neutral-600" />
-                  </div>
-                </Link>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className="font-mono text-xs font-medium text-[#7fabff]">
+                        {typeof audit.score === 'number' ? `${audit.score}/100` : '—'}
+                      </span>
+                      <ArrowRight
+                        size={12}
+                        className="text-[#64748b] transition-transform group-hover:translate-x-0.5 group-hover:text-[#7fabff]"
+                      />
+                    </div>
+                  </Link>
+                </motion.div>
               ))}
             </div>
           )}
-        </section>
+        </motion.section>
       </div>
     </div>
   );

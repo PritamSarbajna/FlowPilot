@@ -62,9 +62,9 @@ export default function RegisterForm({
     <>
       <form onSubmit={handleSubmit} className="space-y-5">
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06, duration: 0.4, ease: EASE_OUT }}
+          transition={{ delay: 0.06, duration: 0.42, ease: EASE_OUT }}
         >
           <label className="auth-label">Full name</label>
           <div className="auth-input-wrapper">
@@ -83,9 +83,9 @@ export default function RegisterForm({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.14, duration: 0.4, ease: EASE_OUT }}
+          transition={{ delay: 0.14, duration: 0.42, ease: EASE_OUT }}
         >
           <label className="auth-label">Email address</label>
           <div className="auth-input-wrapper">
@@ -103,9 +103,9 @@ export default function RegisterForm({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.22, duration: 0.4, ease: EASE_OUT }}
+          transition={{ delay: 0.22, duration: 0.42, ease: EASE_OUT }}
         >
           <div className="mb-2 flex items-center justify-between">
             <label className="auth-label mb-0">Password</label>
@@ -154,7 +154,7 @@ export default function RegisterForm({
 
             <motion.button
               type="button"
-              whileTap={{ scale: 0.85 }}
+              whileTap={{ scale: 0.84 }}
               onClick={() => setShowPassword((prev) => !prev)}
               className="shrink-0 text-slate-400 transition hover:text-white"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
@@ -162,9 +162,9 @@ export default function RegisterForm({
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={showPassword ? 'hide' : 'show'}
-                  initial={{ opacity: 0, scale: 0.75 }}
+                  initial={{ opacity: 0, scale: 0.7 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.75 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
                   transition={{ duration: 0.14 }}
                   className="inline-flex"
                 >
@@ -179,7 +179,7 @@ export default function RegisterForm({
           {error && (
             <motion.div
               initial={{ opacity: 0, height: 0, x: -6 }}
-              animate={{ opacity: 1, height: 'auto', x: [0, -4, 4, -2, 0] }}
+              animate={{ opacity: 1, height: 'auto', x: [0, -5, 5, -3, 0] }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
               className="auth-error"
@@ -191,11 +191,11 @@ export default function RegisterForm({
         </AnimatePresence>
 
         <motion.button
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.38, ease: EASE_OUT }}
-          whileHover={{ scale: 1.015, y: -1 }}
-          whileTap={{ scale: 0.98 }}
+          transition={{ delay: 0.3, duration: 0.4, ease: EASE_OUT }}
+          whileHover={{ scale: 1.02, y: -1 }}
+          whileTap={{ scale: 0.97 }}
           disabled={loading}
           className="auth-submit group"
           type="submit"

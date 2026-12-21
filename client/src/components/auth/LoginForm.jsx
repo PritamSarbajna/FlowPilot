@@ -50,10 +50,10 @@ export default function LoginForm({
         <AnimatePresence>
           {successMessage && (
             <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              initial={{ opacity: 0, y: -10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: EASE_OUT }}
+              exit={{ opacity: 0, y: -10, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: EASE_OUT }}
               className="flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-3.5 py-3 text-xs leading-5 text-emerald-300"
               role="status"
             >
@@ -64,9 +64,9 @@ export default function LoginForm({
         </AnimatePresence>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.08, duration: 0.4, ease: EASE_OUT }}
+          transition={{ delay: 0.08, duration: 0.42, ease: EASE_OUT }}
         >
           <label className="auth-label">Email address</label>
 
@@ -86,9 +86,9 @@ export default function LoginForm({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.16, duration: 0.4, ease: EASE_OUT }}
+          transition={{ delay: 0.16, duration: 0.42, ease: EASE_OUT }}
         >
           <div className="mb-2 flex justify-between">
             <label className="auth-label mb-0">Password</label>
@@ -112,7 +112,7 @@ export default function LoginForm({
 
             <motion.button
               type="button"
-              whileTap={{ scale: 0.85 }}
+              whileTap={{ scale: 0.84 }}
               onClick={() => setShowPassword((prev) => !prev)}
               className="shrink-0 text-slate-400 transition hover:text-white"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
@@ -120,9 +120,9 @@ export default function LoginForm({
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={showPassword ? 'hide' : 'show'}
-                  initial={{ opacity: 0, scale: 0.75 }}
+                  initial={{ opacity: 0, scale: 0.7 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.75 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
                   transition={{ duration: 0.14 }}
                   className="inline-flex"
                 >
@@ -137,7 +137,7 @@ export default function LoginForm({
           {error && (
             <motion.div
               initial={{ opacity: 0, height: 0, x: -6 }}
-              animate={{ opacity: 1, height: 'auto', x: [0, -4, 4, -2, 0] }}
+              animate={{ opacity: 1, height: 'auto', x: [0, -5, 5, -3, 0] }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
               className="auth-error"
@@ -149,11 +149,11 @@ export default function LoginForm({
         </AnimatePresence>
 
         <motion.button
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.24, duration: 0.38, ease: EASE_OUT }}
-          whileHover={{ scale: 1.015, y: -1 }}
-          whileTap={{ scale: 0.98 }}
+          transition={{ delay: 0.24, duration: 0.4, ease: EASE_OUT }}
+          whileHover={{ scale: 1.02, y: -1 }}
+          whileTap={{ scale: 0.97 }}
           disabled={loading}
           className="auth-submit group"
           type="submit"
@@ -178,7 +178,7 @@ export default function LoginForm({
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.32, ...SPRING_SNAPPY }}
+        transition={{ delay: 0.34, ...SPRING_SNAPPY }}
         className="mt-7 text-center text-sm text-[#8b93a3]"
       >
         Don&apos;t have an account?{' '}

@@ -1,24 +1,27 @@
+import { motion } from 'motion/react';
 import {
   ExternalLink,
   Trash2,
   Search,
   LoaderCircle,
 } from 'lucide-react';
+import { trackPointer } from '../../utils/spotlight';
+import { CARD_VARIANTS, SPRING_SNAPPY } from '../../utils/motion';
 
 function getStatus(website) {
   if (website.lastAuditStatus === 'completed') {
-    return { label: 'Completed', dot: 'bg-emerald-500', text: 'text-neutral-200' };
+    return { label: 'Completed', dot: 'bg-emerald-400', text: 'text-slate-200', pulse: false };
   }
 
   if (website.lastAuditStatus === 'running' || website.lastAuditStatus === 'pending') {
-    return { label: 'Running', dot: 'bg-amber-400 animate-pulse', text: 'text-neutral-200' };
+    return { label: 'Running', dot: 'bg-[#ffc06a]', text: 'text-[#ffc06a]', pulse: true };
   }
 
   if (website.lastAuditStatus === 'failed') {
-    return { label: 'Failed', dot: 'bg-red-500', text: 'text-red-300' };
+    return { label: 'Failed', dot: 'bg-rose-400', text: 'text-rose-300', pulse: false };
   }
 
-  return { label: 'Not audited', dot: 'bg-neutral-600', text: 'text-neutral-400' };
+  return { label: 'Not audited', dot: 'bg-[#4d8dff]', text: 'text-[#8b93a3]', pulse: false };
 }
 
 function formatDate(date) {
@@ -33,6 +36,7 @@ function formatDate(date) {
 
 export default function WebsiteCard({
   website,
+  index = 0,
   onDelete,
   onRunAudit,
   auditing,
@@ -40,52 +44,74 @@ export default function WebsiteCard({
   const status = getStatus(website);
 
   return (
-    <article className="flex flex-col justify-between bg-[#0a0a0a] p-5 transition-colors hover:bg-[#0e0e0e]">
+    <motion.article
+      layout
+      custom={index}
+      initial="hidden"
+      animate="visible"
+      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}
+      variants={CARD_VARIANTS}
+      whileHover={{ y: -4 }}
+      onMouseMove={trackPointer}
+      className="spot ws-card trace-line flex flex-col justify-between rounded-xl p-5"
+    >
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="truncate text-sm font-medium text-white">
               {website.name || website.hostname}
             </h3>
-            <p className="mt-0.5 truncate font-mono text-xs text-neutral-500">
+            <p className="mt-0.5 truncate font-mono text-xs text-[#7fabff]">
               {website.hostname}
             </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
-            <a
+            <motion.a
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.9 }}
               href={website.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Visit ${website.hostname}`}
-              className="rounded p-1.5 text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-200"
+              className="rounded-lg p-1.5 text-[#8b93a3] transition hover:bg-white/[0.06] hover:text-white"
             >
               <ExternalLink size={13} />
-            </a>
+            </motion.a>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.9 }}
               onClick={() => onDelete(website)}
               aria-label={`Delete ${website.hostname}`}
-              className="rounded p-1.5 text-neutral-500 transition hover:bg-neutral-800 hover:text-red-400"
+              className="rounded-lg p-1.5 text-[#8b93a3] transition hover:bg-rose-500/10 hover:text-rose-400"
             >
               <Trash2 size={13} />
-            </button>
+            </motion.button>
           </div>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-neutral-800/80 pt-3.5 text-xs">
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-white/[0.07] pt-3.5 text-xs">
           <div>
-            <dt className="text-[11px] text-neutral-500">Status</dt>
+            <dt className="text-[11px] text-[#8b93a3]">Status</dt>
             <dd className={`mt-0.5 inline-flex items-center gap-1.5 font-medium ${status.text}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+              {status.pulse ? (
+                <motion.span
+                  animate={{ scale: [1, 1.5, 1], opacity: [0.6, 1, 0.6] }}
+                  transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
+                  className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+                />
+              ) : (
+                <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+              )}
               {status.label}
             </dd>
           </div>
 
           <div>
-            <dt className="text-[11px] text-neutral-500">Schedule</dt>
-            <dd className="mt-0.5 text-neutral-300">
+            <dt className="text-[11px] text-[#8b93a3]">Schedule</dt>
+            <dd className="mt-0.5 text-slate-200">
               {website.scheduleMinutes === 15
                 ? 'Every 15 min'
                 : website.scheduleMinutes === 60
@@ -95,23 +121,26 @@ export default function WebsiteCard({
           </div>
 
           <div>
-            <dt className="text-[11px] text-neutral-500">Last audit</dt>
-            <dd className="mt-0.5 text-neutral-300">{formatDate(website.lastRunAt)}</dd>
+            <dt className="text-[11px] text-[#8b93a3]">Last audit</dt>
+            <dd className="mt-0.5 text-slate-200">{formatDate(website.lastRunAt)}</dd>
           </div>
 
           <div>
-            <dt className="text-[11px] text-neutral-500">Added</dt>
-            <dd className="mt-0.5 text-neutral-400">{formatDate(website.createdAt)}</dd>
+            <dt className="text-[11px] text-[#8b93a3]">Added</dt>
+            <dd className="mt-0.5 text-[#8b93a3]">{formatDate(website.createdAt)}</dd>
           </div>
         </dl>
       </div>
 
-      <div className="mt-4 border-t border-neutral-800/80 pt-3.5">
-        <button
+      <div className="mt-4 border-t border-white/[0.07] pt-3.5">
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          transition={SPRING_SNAPPY}
           onClick={() => onRunAudit(website)}
           disabled={auditing || website.lastAuditStatus === 'running'}
-          className="ws-primary flex h-8 w-full items-center justify-center gap-1.5 rounded text-xs font-medium"
+          className="ws-primary flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium"
         >
           {auditing ? (
             <>
@@ -124,8 +153,8 @@ export default function WebsiteCard({
               Run SEO audit
             </>
           )}
-        </button>
+        </motion.button>
       </div>
-    </article>
+    </motion.article>
   );
 }

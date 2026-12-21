@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { EASE_OUT } from '../../utils/motion';
+import { EASE_OUT, SPRING_BOUNCY } from '../../utils/motion';
 import { AnimatedNumber } from './MotionPrimitives';
 
 export function ScoreRing({ score, size = 120, strokeWidth = 7, showOutOf = true }) {
@@ -13,29 +13,36 @@ export function ScoreRing({ score, size = 120, strokeWidth = 7, showOutOf = true
     : circumference;
 
   const strokeColor = !valid
-    ? '#262626'
+    ? 'rgba(255,255,255,0.08)'
     : value >= 75
-      ? '#fafafa'
+      ? '#4d8dff'
       : value >= 50
-        ? '#a3a3a3'
-        : '#ef4444';
+        ? '#ffc06a'
+        : '#f43f5e';
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.45, ease: EASE_OUT }}
-      whileHover={{ scale: 1.03 }}
+      initial={{ opacity: 0, scale: 0.78, rotate: -14 }}
+      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      transition={SPRING_BOUNCY}
+      whileHover={{ scale: 1.05 }}
       className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
     >
-      <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
+      <motion.div
+        animate={{ opacity: [0.3, 0.65, 0.3], scale: [0.96, 1.04, 0.96] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute inset-1 rounded-full blur-lg"
+        style={{ background: valid ? `${strokeColor}28` : 'transparent' }}
+      />
+
+      <svg className="relative h-full w-full -rotate-90" viewBox="0 0 120 120">
         <circle
           cx={center}
           cy={center}
           r={radius}
           fill="none"
-          stroke="#262626"
+          stroke="rgba(255,255,255,0.08)"
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -49,7 +56,8 @@ export function ScoreRing({ score, size = 120, strokeWidth = 7, showOutOf = true
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset }}
-          transition={{ duration: 0.85, ease: EASE_OUT }}
+          transition={{ duration: 1.1, ease: EASE_OUT }}
+          style={valid ? { filter: `drop-shadow(0 0 8px ${strokeColor}80)` } : undefined}
         />
       </svg>
 
@@ -63,10 +71,10 @@ export function ScoreRing({ score, size = 120, strokeWidth = 7, showOutOf = true
         </span>
         {showOutOf && size >= 110 && (
           <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-[11px] text-neutral-500"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="text-[11px] text-[#8b93a3]"
           >
             / 100
           </motion.span>

@@ -15,6 +15,9 @@ import {
 import api from "../api/axios";
 import WebsiteCard from "../components/dashboard/WebsiteCard";
 import AddWebsiteModal from "../components/dashboard/AddWebsiteModal";
+import { AnimatedNumber } from "../components/ui/MotionPrimitives";
+import { trackPointer } from "../utils/spotlight";
+import { CARD_VARIANTS, EASE_OUT, SPRING_SNAPPY } from "../utils/motion";
 
 export default function Websites() {
   const [websites, setWebsites] = useState([]);
@@ -154,150 +157,198 @@ export default function Websites() {
   ).length;
 
   return (
-    <div>
+    <div className="space-y-5 p-4 sm:p-6">
       {/* Header toolbar */}
-      <div className="flex flex-col justify-between gap-3 border-b border-neutral-800 px-6 py-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+      >
         <div>
-          <h1 className="text-base font-semibold text-white">Websites</h1>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <h1 className="text-lg font-semibold tracking-tight text-white">Websites</h1>
+          <p className="mt-0.5 text-xs text-[#8b93a3]">
             Monitored domains and on-demand audit controls
           </p>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.04, y: -1 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={() => {
             setSubmitError("");
             setModalOpen(true);
           }}
-          className="ws-primary inline-flex h-8 w-fit items-center gap-1.5 rounded px-3 text-xs font-medium"
+          className="ws-primary inline-flex h-8 w-fit items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium"
         >
           <Plus size={13} />
           Add website
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
 
-      {/* Edge-to-edge counters */}
-      <div className="grid divide-y divide-neutral-800 border-b border-neutral-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Total domains</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-            {loading ? "—" : websites.length}
-          </p>
-        </div>
-
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Audit completed</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-            {loading ? "—" : auditedCount}
-          </p>
-        </div>
-
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Failed</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-            {loading ? "—" : failedCount}
-          </p>
-        </div>
+      {/* Counters */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[
+          { label: "Total domains", value: loading ? null : websites.length },
+          { label: "Audit completed", value: loading ? null : auditedCount },
+          { label: "Failed", value: loading ? null : failedCount },
+        ].map((stat, idx) => (
+          <motion.div
+            key={stat.label}
+            custom={idx}
+            initial="hidden"
+            animate="visible"
+            variants={CARD_VARIANTS}
+            whileHover={{ y: -3 }}
+            onMouseMove={trackPointer}
+            className="spot ws-card trace-line rounded-xl px-5 py-4"
+          >
+            <p className="text-xs text-[#8b93a3]">{stat.label}</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-white">
+              <AnimatedNumber value={stat.value} />
+            </p>
+          </motion.div>
+        ))}
       </div>
 
       {/* Search toolbar */}
-      <div className="flex flex-col gap-2.5 border-b border-neutral-800 px-6 py-3 sm:flex-row sm:items-center">
-        <div className="flex h-8 flex-1 items-center gap-2 rounded border border-neutral-800 bg-[#121212] px-3 transition focus-within:border-neutral-600">
-          <Search size={13} className="text-neutral-500" />
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.12, duration: 0.3, ease: EASE_OUT }}
+        className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+      >
+        <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-white/[0.1] bg-[#070a11] px-3 transition focus-within:border-[#4d8dff]">
+          <Search size={14} className="text-[#64748b]" />
 
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by hostname or name..."
-            className="w-full bg-transparent text-xs text-white outline-none placeholder:text-neutral-600"
+            className="w-full bg-transparent text-xs text-white outline-none placeholder:text-[#64748b]"
           />
 
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              aria-label="Clear search"
-              className="text-neutral-500 hover:text-white"
-            >
-              <X size={13} />
-            </button>
-          )}
+          <AnimatePresence>
+            {search && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileTap={{ scale: 0.85 }}
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="text-[#8b93a3] hover:text-white"
+              >
+                <X size={13} />
+              </motion.button>
+            )}
+          </AnimatePresence>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={() => loadWebsites(true)}
           disabled={loading || refreshing}
-          className="ws-secondary flex h-8 items-center justify-center gap-1.5 rounded px-3 text-xs font-medium"
+          className="ws-secondary flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-medium"
         >
           <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
           Refresh
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
 
       {/* Error */}
-      {error && (
-        <div className="flex items-center gap-2.5 border-b border-neutral-800 bg-red-950/30 px-6 py-3 text-xs text-red-300">
-          <AlertCircle size={14} />
-          <span className="flex-1">{error}</span>
-          <button
-            type="button"
-            onClick={() => loadWebsites(true)}
-            className="font-medium underline hover:text-white"
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-2.5 overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-xs text-rose-300"
           >
-            Retry
-          </button>
-        </div>
-      )}
+            <AlertCircle size={14} />
+            <span className="flex-1">{error}</span>
+            <button
+              type="button"
+              onClick={() => loadWebsites(true)}
+              className="font-medium underline hover:text-white"
+            >
+              Retry
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Hairline 1px grid of domains */}
+      {/* Animated domain grid */}
       {loading ? (
-        <div className="grid gap-px border-b border-neutral-800 bg-neutral-800 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="h-44 animate-pulse bg-[#0a0a0a]" />
-          ))}
-        </div>
-      ) : filteredWebsites.length > 0 ? (
-        <div className="grid gap-px border-b border-neutral-800 bg-neutral-800 md:grid-cols-2 xl:grid-cols-3">
-          {filteredWebsites.map((website) => (
-            <WebsiteCard
-              key={website._id}
-              website={website}
-              onDelete={setDeleteTarget}
-              onRunAudit={handleRunAudit}
-              auditing={auditingWebsiteId === website._id}
+            <motion.div
+              key={item}
+              animate={{ opacity: [0.45, 0.85, 0.45] }}
+              transition={{ duration: 1.4, delay: item * 0.12, repeat: Infinity }}
+              className="ws-card h-48 rounded-xl"
             />
           ))}
         </div>
+      ) : filteredWebsites.length > 0 ? (
+        <motion.div
+          layout
+          className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredWebsites.map((website, index) => (
+              <WebsiteCard
+                key={website._id}
+                index={index}
+                website={website}
+                onDelete={setDeleteTarget}
+                onRunAudit={handleRunAudit}
+                auditing={auditingWebsiteId === website._id}
+              />
+            ))}
+          </AnimatePresence>
+        </motion.div>
       ) : (
-        <div className="flex min-h-[260px] flex-col items-center justify-center border-b border-neutral-800 px-6 text-center">
-          <Globe className="text-neutral-600" size={20} />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.28 }}
+          className="ws-card flex min-h-[260px] flex-col items-center justify-center rounded-xl px-6 text-center"
+        >
+          <Globe className="text-[#4d8dff]" size={22} />
 
           <h2 className="mt-3 text-sm font-medium text-white">
             {search ? "No matching websites" : "No websites configured"}
           </h2>
 
-          <p className="mt-1 max-w-sm text-xs text-neutral-500">
+          <p className="mt-1 max-w-sm text-xs text-[#8b93a3]">
             {search
               ? "Try searching with another domain or website name."
               : "Add your first website to begin running SEO audits."}
           </p>
 
           {!search && (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => {
                 setSubmitError("");
                 setModalOpen(true);
               }}
-              className="ws-primary mt-4 inline-flex h-8 items-center gap-1.5 rounded px-3 text-xs font-medium"
+              className="ws-primary mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium"
             >
               <Plus size={13} />
               Add website
-            </button>
+            </motion.button>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* Add modal */}
@@ -322,19 +373,19 @@ export default function Websites() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => !deleting && setDeleteTarget(null)}
-              className="absolute inset-0 cursor-default bg-black/75"
+              className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-xs"
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.12 }}
-              className="relative w-full max-w-sm rounded-md border border-neutral-800 bg-[#0e0e0e] p-5 shadow-2xl"
+              initial={{ opacity: 0, scale: 0.92, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 10 }}
+              transition={SPRING_SNAPPY}
+              className="relative w-full max-w-sm rounded-2xl border border-white/[0.1] bg-[#090c14] p-5 shadow-2xl"
             >
               <h2 className="text-sm font-semibold text-white">Delete website</h2>
 
-              <p className="mt-2 break-all text-xs leading-5 text-neutral-400">
+              <p className="mt-2 break-all text-xs leading-5 text-[#8b93a3]">
                 Remove{" "}
                 <span className="font-mono text-white">
                   {deleteTarget.hostname}
@@ -343,20 +394,22 @@ export default function Websites() {
               </p>
 
               <div className="mt-5 flex justify-end gap-2">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
                   disabled={deleting}
                   onClick={() => setDeleteTarget(null)}
-                  className="ws-secondary h-8 rounded px-3 text-xs font-medium"
+                  className="ws-secondary h-8 rounded-lg px-3 text-xs font-medium"
                 >
                   Cancel
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
                   disabled={deleting}
                   onClick={handleDeleteWebsite}
-                  className="inline-flex h-8 items-center gap-1.5 rounded bg-red-600 px-3 text-xs font-medium text-white transition hover:bg-red-500 disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
                 >
                   {deleting ? (
                     <LoaderCircle size={13} className="animate-spin" />
@@ -364,7 +417,7 @@ export default function Websites() {
                     <Trash2 size={12} />
                   )}
                   Delete
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           </div>

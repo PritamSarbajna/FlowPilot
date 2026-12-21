@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
@@ -8,6 +9,9 @@ import {
 } from 'lucide-react';
 
 import api from '../api/axios';
+import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import { trackPointer } from '../utils/spotlight';
+import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
 function formatDate(date) {
   if (!date) return '—';
@@ -54,97 +58,131 @@ export default function Audits() {
   const failedCount = audits.filter((audit) => audit.status === 'failed').length;
 
   return (
-    <div>
+    <div className="space-y-5 p-4 sm:p-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-neutral-800 px-6 py-4 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+      >
         <div>
-          <h1 className="text-base font-semibold text-white">Audits</h1>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <h1 className="text-lg font-semibold tracking-tight text-white">Audits</h1>
+          <p className="mt-0.5 text-xs text-[#8b93a3]">
             Execution history, SEO scores, and diagnostic reports
           </p>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={() => loadAudits(true)}
           disabled={loading || refreshing}
-          className="ws-secondary inline-flex h-8 w-fit items-center gap-1.5 rounded px-3 text-xs font-medium"
+          className="ws-secondary inline-flex h-8 w-fit items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium"
         >
           <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
           Refresh
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
 
-      {/* Summary strip */}
-      <div className="grid divide-y divide-neutral-800 border-b border-neutral-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Total audits</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {loading ? '—' : audits.length}
-          </p>
-        </div>
-
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Completed</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {loading ? '—' : completedCount}
-          </p>
-        </div>
-
-        <div className="px-6 py-4">
-          <p className="text-xs text-neutral-500">Failed</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {loading ? '—' : failedCount}
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="flex items-center gap-2.5 border-b border-neutral-800 bg-red-950/30 px-6 py-3 text-xs text-red-300">
-          <AlertCircle size={14} />
-          <span className="flex-1">{error}</span>
-          <button
-            type="button"
-            onClick={() => loadAudits(true)}
-            className="font-medium underline hover:text-white"
+      {/* Summary cards */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[
+          { label: 'Total audits', value: loading ? null : audits.length },
+          { label: 'Completed', value: loading ? null : completedCount },
+          { label: 'Failed', value: loading ? null : failedCount },
+        ].map((stat, idx) => (
+          <motion.div
+            key={stat.label}
+            custom={idx}
+            initial="hidden"
+            animate="visible"
+            variants={CARD_VARIANTS}
+            whileHover={{ y: -3 }}
+            onMouseMove={trackPointer}
+            className="spot ws-card trace-line rounded-xl px-5 py-4"
           >
-            Retry
-          </button>
-        </div>
-      )}
+            <p className="text-xs text-[#8b93a3]">{stat.label}</p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-white">
+              <AnimatedNumber value={stat.value} />
+            </p>
+          </motion.div>
+        ))}
+      </div>
+
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-2.5 overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-xs text-rose-300"
+          >
+            <AlertCircle size={14} />
+            <span className="flex-1">{error}</span>
+            <button
+              type="button"
+              onClick={() => loadAudits(true)}
+              className="font-medium underline hover:text-white"
+            >
+              Retry
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {loading ? (
-        <div className="divide-y divide-neutral-800 border-b border-neutral-800">
+        <div className="ws-card divide-y divide-white/[0.06] overflow-hidden rounded-xl">
           {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-14 animate-pulse bg-[#0a0a0a]" />
+            <motion.div
+              key={item}
+              animate={{ opacity: [0.4, 0.85, 0.4] }}
+              transition={{ duration: 1.4, delay: item * 0.08, repeat: Infinity }}
+              className="h-14 bg-[#070a11]"
+            />
           ))}
         </div>
       ) : audits.length > 0 ? (
-        <div className="border-b border-neutral-800">
+        <motion.div
+          custom={3}
+          initial="hidden"
+          animate="visible"
+          variants={CARD_VARIANTS}
+          className="ws-card overflow-hidden rounded-xl"
+        >
           {/* Mobile rows (< md) */}
-          <div className="divide-y divide-neutral-800/80 md:hidden">
-            {audits.map((audit) => (
-              <Link
+          <div className="divide-y divide-white/[0.06] md:hidden">
+            {audits.map((audit, idx) => (
+              <motion.div
                 key={audit._id}
-                to={`/audits/${audit._id}`}
-                className="flex items-center justify-between gap-3 px-6 py-3.5 transition hover:bg-neutral-900/50"
+                custom={idx}
+                initial="hidden"
+                animate="visible"
+                variants={ROW_VARIANTS}
               >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-white">
-                    {audit.websiteId?.name || audit.websiteId?.hostname || 'Website'}
-                  </p>
-                  <p className="mt-0.5 truncate text-[11px] text-neutral-500">
-                    {formatDate(audit.createdAt)} · <span className="capitalize">{audit.status}</span>
-                  </p>
-                </div>
+                <Link
+                  to={`/audits/${audit._id}`}
+                  className="group flex items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-white/[0.03]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-white">
+                      {audit.websiteId?.name || audit.websiteId?.hostname || 'Website'}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-[#8b93a3]">
+                      {formatDate(audit.createdAt)} · <span className="capitalize">{audit.status}</span>
+                    </p>
+                  </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-mono text-xs font-medium text-neutral-200">
-                    {typeof audit.score === 'number' ? `${audit.score}/100` : '—'}
-                  </span>
-                  <ArrowRight size={12} className="text-neutral-600" />
-                </div>
-              </Link>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-mono text-xs font-medium text-[#7fabff]">
+                      {typeof audit.score === 'number' ? `${audit.score}/100` : '—'}
+                    </span>
+                    <ArrowRight size={12} className="text-[#64748b] transition-transform group-hover:translate-x-0.5 group-hover:text-[#7fabff]" />
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
 
@@ -152,82 +190,123 @@ export default function Audits() {
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[680px] text-left text-xs">
               <thead>
-                <tr className="border-b border-neutral-800 text-neutral-500">
-                  <th className="px-6 py-2.5 font-medium">Website</th>
-                  <th className="px-4 py-2.5 font-medium">Hostname</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5 font-medium">Score</th>
-                  <th className="px-4 py-2.5 font-medium">Executed</th>
-                  <th className="px-6 py-2.5 text-right font-medium">Report</th>
+                <tr className="border-b border-white/[0.08] text-[#8b93a3]">
+                  <th className="px-5 py-3 font-medium">Website</th>
+                  <th className="px-4 py-3 font-medium">Hostname</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Score</th>
+                  <th className="px-4 py-3 font-medium">Executed</th>
+                  <th className="px-5 py-3 text-right font-medium">Report</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/70">
-                {audits.map((audit) => (
-                  <tr key={audit._id} className="transition hover:bg-neutral-900/50">
-                    <td className="px-6 py-3 font-medium text-neutral-200">
-                      <span className="block max-w-44 truncate">
-                        {audit.websiteId?.name || audit.websiteId?.hostname || 'Website'}
-                      </span>
-                    </td>
+              <tbody className="divide-y divide-white/[0.06]">
+                {audits.map((audit, idx) => {
+                  const hasScore = typeof audit.score === 'number';
+                  return (
+                    <motion.tr
+                      key={audit._id}
+                      custom={idx}
+                      initial="hidden"
+                      animate="visible"
+                      variants={ROW_VARIANTS}
+                      className="transition-colors hover:bg-white/[0.03]"
+                    >
+                      <td className="px-5 py-3.5 font-medium text-slate-200">
+                        <span className="block max-w-44 truncate">
+                          {audit.websiteId?.name || audit.websiteId?.hostname || 'Website'}
+                        </span>
+                      </td>
 
-                    <td className="px-4 py-3 font-mono text-[11px] text-neutral-400">
-                      <span className="block max-w-48 truncate">
-                        {audit.websiteId?.hostname || audit.websiteId?.url || '—'}
-                      </span>
-                    </td>
+                      <td className="px-4 py-3.5 font-mono text-[11px] text-[#7fabff]">
+                        <span className="block max-w-48 truncate">
+                          {audit.websiteId?.hostname || audit.websiteId?.url || '—'}
+                        </span>
+                      </td>
 
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1.5 capitalize text-neutral-300">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            audit.status === 'completed'
-                              ? 'bg-emerald-500'
-                              : audit.status === 'failed'
-                                ? 'bg-red-500'
-                                : 'bg-neutral-500'
-                          }`}
-                        />
-                        {audit.status}
-                      </span>
-                    </td>
+                      <td className="px-4 py-3.5">
+                        <span className="inline-flex items-center gap-1.5 capitalize text-slate-300">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              audit.status === 'completed'
+                                ? 'bg-emerald-400'
+                                : audit.status === 'failed'
+                                  ? 'bg-rose-400'
+                                  : 'bg-[#4d8dff]'
+                            }`}
+                          />
+                          {audit.status}
+                        </span>
+                      </td>
 
-                    <td className="px-4 py-3 font-mono font-medium text-neutral-100">
-                      {typeof audit.score === 'number' ? `${audit.score}/100` : '—'}
-                    </td>
+                      <td className="px-4 py-3.5">
+                        {hasScore ? (
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-14 font-mono font-medium text-white">
+                              {audit.score}/100
+                            </span>
+                            <div className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-white/[0.08] xl:block">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${Math.max(0, Math.min(100, audit.score))}%` }}
+                                transition={{ delay: Math.min(idx * 0.04, 0.35), duration: 0.65, ease: EASE_OUT }}
+                                className={`h-full rounded-full ${
+                                  audit.score >= 75
+                                    ? 'bg-gradient-to-r from-[#2f7bff] to-[#7fabff]'
+                                    : audit.score >= 50
+                                      ? 'bg-[#ffc06a]'
+                                      : 'bg-rose-500'
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="font-mono text-[#64748b]">—</span>
+                        )}
+                      </td>
 
-                    <td className="px-4 py-3 text-neutral-400">
-                      {formatDate(audit.createdAt)}
-                    </td>
+                      <td className="px-4 py-3.5 text-[#8b93a3]">
+                        {formatDate(audit.createdAt)}
+                      </td>
 
-                    <td className="px-6 py-3 text-right">
-                      <Link
-                        to={`/audits/${audit._id}`}
-                        className="ws-secondary inline-flex h-7 items-center gap-1 rounded px-2.5 text-[11px] font-medium"
-                      >
-                        View
-                        <ArrowRight size={11} />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                      <td className="px-5 py-3.5 text-right">
+                        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="inline-block">
+                          <Link
+                            to={`/audits/${audit._id}`}
+                            className="ws-secondary group inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-medium"
+                          >
+                            View
+                            <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />
+                          </Link>
+                        </motion.div>
+                      </td>
+                    </motion.tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       ) : (
-        <div className="flex min-h-[260px] flex-col items-center justify-center border-b border-neutral-800 px-6 text-center">
-          <Activity className="text-neutral-600" size={20} />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.28 }}
+          className="ws-card flex min-h-[260px] flex-col items-center justify-center rounded-xl px-6 text-center"
+        >
+          <Activity className="text-[#4d8dff]" size={22} />
           <h2 className="mt-3 text-sm font-medium text-white">No audits yet</h2>
-          <p className="mt-1 max-w-sm text-xs text-neutral-500">
+          <p className="mt-1 max-w-sm text-xs text-[#8b93a3]">
             Run your first SEO audit from the Websites page to inspect results here.
           </p>
-          <Link
-            to="/websites"
-            className="ws-primary mt-4 inline-flex h-8 items-center rounded px-3 text-xs font-medium"
-          >
-            Go to websites
-          </Link>
-        </div>
+          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="mt-4">
+            <Link
+              to="/websites"
+              className="ws-primary inline-flex h-8 items-center rounded-lg px-3.5 text-xs font-medium"
+            >
+              Go to websites
+            </Link>
+          </motion.div>
+        </motion.div>
       )}
     </div>
   );

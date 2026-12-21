@@ -3,7 +3,6 @@ import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -11,8 +10,7 @@ import {
 import { EASE_OUT } from '../../utils/motion';
 
 function NumericReadout({ value, prefix, suffix, formatLocale, className }) {
-  const reduced = useReducedMotion();
-  const count = useMotionValue(reduced ? value : 0);
+  const count = useMotionValue(0);
   const formatted = useTransform(count, (latest) => {
     const rounded = Math.round(latest);
     const body = formatLocale ? rounded.toLocaleString('en-IN') : String(rounded);
@@ -20,18 +18,13 @@ function NumericReadout({ value, prefix, suffix, formatLocale, className }) {
   });
 
   useEffect(() => {
-    if (reduced) {
-      count.set(value);
-      return undefined;
-    }
-
     const controls = animate(count, value, {
-      duration: 0.75,
+      duration: 1.05,
       ease: EASE_OUT,
     });
 
     return () => controls.stop();
-  }, [count, value, reduced]);
+  }, [count, value]);
 
   return (
     <motion.span className={`tabular-nums ${className}`}>
@@ -63,13 +56,13 @@ export function AnimatedNumber({
 }
 
 export function ScrollProgressBar({
-  className = 'fixed inset-x-0 top-0 z-50 h-[2px] pointer-events-none',
-  barClassName = 'h-full origin-left bg-gradient-to-r from-[#ffc06a] via-white to-[#2f7bff]',
+  className = 'pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]',
+  barClassName = 'h-full origin-left bg-gradient-to-r from-[#ffc06a] via-white to-[#2f7bff] shadow-[0_0_12px_rgba(47,123,255,0.65)]',
 }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
+    stiffness: 200,
+    damping: 28,
     restDelta: 0.001,
   });
 
@@ -84,8 +77,8 @@ export function RevealContainer({
   children,
   className = '',
   delay = 0,
-  stagger = 0.06,
-  amount = 0.12,
+  stagger = 0.07,
+  amount = 'some',
 }) {
   return (
     <motion.div
@@ -108,15 +101,16 @@ export function RevealContainer({
   );
 }
 
-export function RevealItem({ children, className = '', y = 18 }) {
+export function RevealItem({ children, className = '', y = 24 }) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y },
+        hidden: { opacity: 0, y, scale: 0.97 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.45, ease: EASE_OUT },
+          scale: 1,
+          transition: { duration: 0.52, ease: EASE_OUT },
         },
       }}
       className={className}

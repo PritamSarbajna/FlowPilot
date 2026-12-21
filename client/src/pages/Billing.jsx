@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 
 import api from "../api/axios";
+import { trackPointer } from "../utils/spotlight";
+import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from "../utils/motion";
 
 const plans = [
   {
@@ -154,7 +156,7 @@ export default function Billing() {
           email: data.email,
         },
         theme: {
-          color: "#171717",
+          color: "#2f7bff",
         },
 
         handler: async (paymentResponse) => {
@@ -273,63 +275,103 @@ export default function Billing() {
     !subscription?.cancelAtPeriodEnd;
 
   return (
-    <div className="pb-10">
-      <div className="flex flex-col justify-between gap-2 border-b border-neutral-800 px-6 py-4 sm:flex-row sm:items-center">
+    <div className="space-y-5 p-4 pb-10 sm:p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: EASE_OUT }}
+        className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"
+      >
         <div>
-          <h1 className="text-base font-semibold text-white">Billing &amp; Plans</h1>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <h1 className="text-lg font-semibold tracking-tight text-white">Billing &amp; Plans</h1>
+          <p className="mt-0.5 text-xs text-[#8b93a3]">
             Subscription tier, website limits, and invoice history
           </p>
         </div>
-        <span className="text-xs text-neutral-500">Prices in INR · Billed monthly</span>
-      </div>
+        <span className="text-xs text-[#8b93a3]">Prices in INR · Billed monthly</span>
+      </motion.div>
 
-      {error && (
-        <div className="flex items-center gap-2.5 border-b border-neutral-800 bg-red-950/30 px-6 py-3 text-xs text-red-300">
-          <AlertCircle size={14} />
-          <span className="flex-1">{error}</span>
-          <button type="button" onClick={loadSubscription} className="underline">
-            Retry
-          </button>
-        </div>
-      )}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-2.5 overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-xs text-rose-300"
+          >
+            <AlertCircle size={14} />
+            <span className="flex-1">{error}</span>
+            <button type="button" onClick={loadSubscription} className="underline">
+              Retry
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {checkoutMessage && (
-        <div className="flex items-center gap-2.5 border-b border-neutral-800 bg-emerald-950/30 px-6 py-3 text-xs text-emerald-300">
-          <ShieldCheck size={14} />
-          {checkoutMessage}
-        </div>
-      )}
+      <AnimatePresence>
+        {checkoutMessage && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-2.5 overflow-hidden rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-3 text-xs text-emerald-300"
+          >
+            <ShieldCheck size={14} />
+            {checkoutMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {cancelMessage && (
-        <div className="flex items-center gap-2.5 border-b border-neutral-800 bg-emerald-950/30 px-6 py-3 text-xs text-emerald-300">
-          <ShieldCheck size={14} />
-          {cancelMessage}
-        </div>
-      )}
+      <AnimatePresence>
+        {cancelMessage && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-2.5 overflow-hidden rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-3 text-xs text-emerald-300"
+          >
+            <ShieldCheck size={14} />
+            {cancelMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {loading ? (
-        <div className="grid gap-px border-b border-neutral-800 bg-neutral-800 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="h-72 animate-pulse bg-[#0a0a0a]" />
+            <motion.div
+              key={item}
+              animate={{ opacity: [0.45, 0.85, 0.45] }}
+              transition={{ duration: 1.4, delay: item * 0.12, repeat: Infinity }}
+              className="ws-card h-72 rounded-xl"
+            />
           ))}
         </div>
       ) : subscription ? (
         <>
           {/* Current subscription */}
-          <section className="border-b border-neutral-800">
-            <div className="flex flex-col justify-between gap-4 border-b border-neutral-800/80 px-6 py-4 sm:flex-row sm:items-center">
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
+            className="ws-card trace-line overflow-hidden rounded-xl"
+          >
+            <div className="flex flex-col justify-between gap-4 border-b border-white/[0.07] px-5 py-4 sm:flex-row sm:items-center">
               <div>
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-sm font-semibold text-white">
                     {subscription.planName} Plan
                   </h2>
-                  <span className="inline-flex items-center gap-1.5 rounded border border-neutral-800 bg-neutral-900 px-2 py-0.5 text-[11px] capitalize text-neutral-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] capitalize text-slate-200">
+                    <motion.span
+                      animate={{ scale: [1, 1.45, 1], opacity: [0.7, 1, 0.7] }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                    />
                     {subscription.status}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-[#8b93a3]">
                   {subscription.unlimitedWebsites
                     ? "Unlimited websites"
                     : `${subscription.websiteLimit} website${subscription.websiteLimit === 1 ? "" : "s"}`}
@@ -341,84 +383,130 @@ export default function Billing() {
               </div>
 
               {canCancel && (
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => setShowCancelModal(true)}
-                  className="inline-flex h-8 w-fit items-center gap-1.5 rounded border border-red-900 bg-red-950/30 px-3 text-xs font-medium text-red-300 transition hover:bg-red-950/60"
+                  className="inline-flex h-8 w-fit items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
                 >
                   <Ban size={12} />
                   Cancel subscription
-                </button>
+                </motion.button>
               )}
             </div>
 
-            <div className="grid divide-y divide-neutral-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              <div className="px-6 py-3.5">
-                <p className="text-[11px] text-neutral-500">Billing provider</p>
-                <p className="mt-1 text-xs font-medium capitalize text-neutral-200">
+            <div className="grid divide-y divide-white/[0.06] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="px-5 py-3.5">
+                <p className="text-[11px] text-[#8b93a3]">Billing provider</p>
+                <p className="mt-1 text-xs font-medium capitalize text-slate-200">
                   {subscription.provider}
                 </p>
               </div>
-              <div className="px-6 py-3.5">
-                <p className="text-[11px] text-neutral-500">Period started</p>
-                <p className="mt-1 text-xs font-medium text-neutral-200">
+              <div className="px-5 py-3.5">
+                <p className="text-[11px] text-[#8b93a3]">Period started</p>
+                <p className="mt-1 text-xs font-medium text-slate-200">
                   {formatDate(subscription.currentPeriodStart)}
                 </p>
               </div>
-              <div className="px-6 py-3.5">
-                <p className="text-[11px] text-neutral-500">Period ends</p>
-                <p className="mt-1 text-xs font-medium text-neutral-200">
+              <div className="px-5 py-3.5">
+                <p className="text-[11px] text-[#8b93a3]">Period ends</p>
+                <p className="mt-1 text-xs font-medium text-slate-200">
                   {formatDate(subscription.currentPeriodEnd)}
                 </p>
               </div>
             </div>
 
             {subscription.cancelAtPeriodEnd && (
-              <div className="border-t border-neutral-800 bg-neutral-900/60 px-6 py-3 text-xs text-neutral-300">
+              <div className="border-t border-white/[0.07] bg-white/[0.03] px-5 py-3 text-xs text-slate-300">
                 Your subscription is scheduled to cancel at the end of the current billing period. Your paid features remain available until then.
               </div>
             )}
-          </section>
+          </motion.section>
 
-          {/* Plans hairline grid */}
-          <div className="grid gap-px border-b border-neutral-800 bg-neutral-800 lg:grid-cols-3">
-            {plans.map((plan) => {
+          {/* Plans grid */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            {plans.map((plan, idx) => {
               const isCurrent = currentPlan === plan.id;
 
               return (
-                <div
+                <motion.div
                   key={plan.id}
-                  className="flex flex-col bg-[#0a0a0a] p-6"
+                  custom={idx}
+                  initial="hidden"
+                  animate="visible"
+                  variants={CARD_VARIANTS}
+                  whileHover={{ y: -5 }}
+                  onMouseMove={trackPointer}
+                  className={`spot ws-card flex flex-col rounded-xl p-6 ${
+                    plan.popular
+                      ? "!border-[#2f7bff]/65 shadow-[0_-24px_65px_-35px_rgba(47,123,255,0.6)]"
+                      : ""
+                  }`}
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-white">{plan.name}</h3>
                     {plan.popular && (
-                      <span className="rounded border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[10px] font-medium text-neutral-200">
+                      <motion.span
+                        animate={{ opacity: [0.65, 1, 0.65] }}
+                        transition={{ duration: 2.2, repeat: Infinity }}
+                        className="rounded-lg border border-[#4d8dff]/30 bg-[#2f7bff]/15 px-2 py-0.5 text-[10px] font-medium text-[#7fabff]"
+                      >
                         Recommended
-                      </span>
+                      </motion.span>
                     )}
                   </div>
 
-                  <p className="mt-1 text-xs text-neutral-500">{plan.description}</p>
+                  <p className="mt-1 text-xs text-[#8b93a3]">{plan.description}</p>
 
                   <div className="mt-4 flex items-baseline gap-1">
-                    <span className="text-2xl font-semibold tracking-tight tabular-nums text-white">
+                    <span className="text-3xl font-semibold tracking-tight tabular-nums text-white">
                       ₹{plan.price.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-xs text-neutral-500">/ month</span>
+                    <span className="text-xs text-[#8b93a3]">/ month</span>
                   </div>
 
-                  <ul className="my-5 flex-1 space-y-2 border-t border-neutral-800/80 pt-4 text-xs text-neutral-300">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-2">
-                        <Check size={13} className="shrink-0 text-neutral-400" />
+                  <ul className="my-5 flex-1 space-y-2.5 border-t border-white/[0.07] pt-4 text-xs text-slate-300">
+                    {plan.features.map((feature, fIdx) => (
+                      <motion.li
+                        key={feature}
+                        initial={{ opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.14 + idx * 0.06 + fIdx * 0.04, duration: 0.3 }}
+                        className="flex items-center gap-2.5"
+                      >
+                        <Check size={14} className="shrink-0 text-[#4d8dff]" />
                         {feature}
-                      </li>
+                      </motion.li>
                     ))}
                   </ul>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={
+                      !(
+                        isCurrent ||
+                        plan.id === "free" ||
+                        currentPlan !== "free" ||
+                        checkoutPlan !== null ||
+                        Boolean(subscription.pendingPlan)
+                      )
+                        ? { scale: 1.02 }
+                        : undefined
+                    }
+                    whileTap={
+                      !(
+                        isCurrent ||
+                        plan.id === "free" ||
+                        currentPlan !== "free" ||
+                        checkoutPlan !== null ||
+                        Boolean(subscription.pendingPlan)
+                      )
+                        ? { scale: 0.97 }
+                        : undefined
+                    }
+                    transition={SPRING_SNAPPY}
                     onClick={() => startCheckout(plan)}
                     disabled={
                       isCurrent ||
@@ -427,19 +515,19 @@ export default function Billing() {
                       checkoutPlan !== null ||
                       Boolean(subscription.pendingPlan)
                     }
-                    className={`flex h-8 w-full items-center justify-center gap-1.5 rounded text-xs font-medium transition ${
+                    className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition ${
                       isCurrent
-                        ? "border border-neutral-800 bg-neutral-900 text-neutral-400"
+                        ? "border border-white/10 bg-white/[0.05] text-slate-300"
                         : currentPlan === "free" && checkoutPlan === null
                           ? plan.popular
                             ? "ws-primary"
                             : "ws-secondary"
-                          : "cursor-not-allowed border border-neutral-800 bg-neutral-900/50 text-neutral-600"
+                          : "cursor-not-allowed border border-white/[0.06] bg-white/[0.02] text-[#64748b]"
                     }`}
                   >
                     {isCurrent ? (
                       <>
-                        <Check size={12} /> Current plan
+                        <Check size={12} className="text-[#7fabff]" /> Current plan
                       </>
                     ) : checkoutPlan === plan.id ? (
                       <>
@@ -456,98 +544,108 @@ export default function Billing() {
                     ) : (
                       `Upgrade to ${plan.name}`
                     )}
-                  </button>
-                </div>
+                  </motion.button>
+                </motion.div>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2.5 border-b border-neutral-800 px-6 py-3 text-xs text-neutral-500">
-            <ShieldCheck size={14} className="shrink-0 text-neutral-400" />
+          <div className="ws-card flex items-center gap-2.5 rounded-xl px-5 py-3 text-xs text-[#8b93a3]">
+            <ShieldCheck size={15} className="shrink-0 text-[#4d8dff]" />
             <span>Payments are processed securely through Razorpay hosted checkout.</span>
           </div>
 
           {/* Payment History */}
-          <section className="border-b border-neutral-800">
-            <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-3">
-              <h2 className="text-xs font-medium text-neutral-300">Payment history</h2>
+          <section className="ws-card overflow-hidden rounded-xl">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+              <h2 className="text-xs font-medium text-slate-200">Payment history</h2>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                transition={SPRING_SNAPPY}
                 onClick={loadPaymentHistory}
                 disabled={paymentsLoading}
-                className="ws-secondary flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium"
+                className="ws-secondary flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium"
               >
                 <RefreshCw size={11} className={paymentsLoading ? "animate-spin" : ""} />
                 Refresh
-              </button>
+              </motion.button>
             </div>
 
             {paymentsLoading ? (
-              <div className="py-8 text-center text-xs text-neutral-500">
+              <div className="py-8 text-center text-xs text-[#8b93a3]">
                 Loading payment history...
               </div>
             ) : paymentsError ? (
               <div className="py-6 text-center">
-                <p className="mb-2 text-xs text-red-400">{paymentsError}</p>
+                <p className="mb-2 text-xs text-rose-400">{paymentsError}</p>
                 <button
                   type="button"
                   onClick={loadPaymentHistory}
-                  className="text-xs font-medium text-neutral-300 underline hover:text-white"
+                  className="text-xs font-medium text-[#7fabff] underline hover:text-white"
                 >
                   Try again
                 </button>
               </div>
             ) : payments.length === 0 ? (
-              <div className="py-8 text-center text-xs text-neutral-500">
+              <div className="py-8 text-center text-xs text-[#8b93a3]">
                 No payments recorded yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-neutral-800 text-neutral-500">
-                      <th className="px-6 py-2.5 font-medium">Plan</th>
-                      <th className="px-4 py-2.5 font-medium">Date</th>
-                      <th className="px-4 py-2.5 font-medium">Payment ID</th>
-                      <th className="px-4 py-2.5 font-medium">Amount</th>
-                      <th className="px-6 py-2.5 text-right font-medium">Status</th>
+                    <tr className="border-b border-white/[0.08] text-[#8b93a3]">
+                      <th className="px-5 py-3 font-medium">Plan</th>
+                      <th className="px-4 py-3 font-medium">Date</th>
+                      <th className="px-4 py-3 font-medium">Payment ID</th>
+                      <th className="px-4 py-3 font-medium">Amount</th>
+                      <th className="px-5 py-3 text-right font-medium">Status</th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-neutral-800/70">
-                    {payments.map((payment) => (
-                      <tr key={payment._id} className="transition hover:bg-neutral-900/50">
-                        <td className="px-6 py-3 font-medium capitalize text-white">
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {payments.map((payment, idx) => (
+                      <motion.tr
+                        key={payment._id}
+                        custom={idx}
+                        initial="hidden"
+                        animate="visible"
+                        variants={ROW_VARIANTS}
+                        className="transition-colors hover:bg-white/[0.03]"
+                      >
+                        <td className="px-5 py-3.5 font-medium capitalize text-white">
                           {payment.plan}
                         </td>
-                        <td className="px-4 py-3 text-neutral-400">
+                        <td className="px-4 py-3.5 text-[#8b93a3]">
                           {formatDate(payment.createdAt)}
                         </td>
-                        <td className="max-w-[180px] truncate px-4 py-3 font-mono text-neutral-400">
+                        <td className="max-w-[180px] truncate px-4 py-3.5 font-mono text-[#7fabff]">
                           {payment.providerPaymentId}
                         </td>
-                        <td className="px-4 py-3 font-mono font-medium text-white">
+                        <td className="px-4 py-3.5 font-mono font-medium text-white">
                           {new Intl.NumberFormat("en-IN", {
                             style: "currency",
                             currency: payment.currency || "INR",
                             maximumFractionDigits: 2,
                           }).format(payment.amount / 100)}
                         </td>
-                        <td className="px-6 py-3 text-right">
+                        <td className="px-5 py-3.5 text-right">
                           <span
-                            className={`rounded border px-2 py-0.5 text-[11px] font-medium capitalize ${
+                            className={`rounded-lg border px-2 py-0.5 text-[11px] font-medium capitalize ${
                               payment.status === "success"
-                                ? "border-emerald-900/80 bg-emerald-950/30 text-emerald-300"
+                                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                                 : payment.status === "failed"
-                                  ? "border-red-900 bg-red-950/40 text-red-300"
-                                  : "border-neutral-800 bg-neutral-900 text-neutral-300"
+                                  ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                                  : "border-white/15 bg-white/[0.04] text-slate-300"
                             }`}
                           >
                             {payment.status}
                           </span>
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>
@@ -563,31 +661,32 @@ export default function Billing() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
             onClick={() => !cancelling && setShowCancelModal(false)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.12 }}
+              initial={{ opacity: 0, scale: 0.92, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 10 }}
+              transition={SPRING_SNAPPY}
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-md border border-neutral-800 bg-[#0e0e0e] p-5 shadow-2xl"
+              className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#090c14] p-5 shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                 <h2 className="text-sm font-semibold text-white">Cancel subscription</h2>
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.88 }}
                   onClick={() => setShowCancelModal(false)}
                   disabled={cancelling}
                   aria-label="Close modal"
-                  className="rounded p-1 text-neutral-500 transition hover:bg-neutral-800 hover:text-white"
+                  className="rounded-lg p-1 text-[#8b93a3] transition hover:bg-white/[0.06] hover:text-white"
                 >
                   <X size={15} />
-                </button>
+                </motion.button>
               </div>
 
-              <p className="mt-4 text-xs leading-5 text-neutral-400">
+              <p className="mt-4 text-xs leading-5 text-[#8b93a3]">
                 Your {subscription?.planName} plan will remain active until{" "}
                 <span className="font-medium text-white">
                   {formatDate(subscription?.currentPeriodEnd)}
@@ -595,25 +694,27 @@ export default function Billing() {
                 . You won&apos;t be charged for the next billing cycle after cancellation takes effect.
               </p>
 
-              <div className="mt-3 rounded border border-neutral-800 bg-[#0a0a0a] p-3 text-xs leading-5 text-neutral-400">
+              <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs leading-5 text-[#8b93a3]">
                 Your websites, audit history, and reports will not be deleted. After the billing period ends, Free plan limits will apply.
               </div>
 
               <div className="mt-5 flex justify-end gap-2">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => setShowCancelModal(false)}
                   disabled={cancelling}
-                  className="ws-secondary h-8 rounded px-3 text-xs font-medium"
+                  className="ws-secondary h-8 rounded-lg px-3 text-xs font-medium"
                 >
                   Keep plan
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
                   onClick={handleCancelSubscription}
                   disabled={cancelling}
-                  className="inline-flex h-8 items-center gap-1.5 rounded bg-red-600 px-3 text-xs font-medium text-white transition hover:bg-red-500 disabled:opacity-60"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-medium text-white transition hover:bg-rose-500 disabled:opacity-60"
                 >
                   {cancelling ? (
                     <>
@@ -622,7 +723,7 @@ export default function Billing() {
                   ) : (
                     "Confirm cancellation"
                   )}
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>

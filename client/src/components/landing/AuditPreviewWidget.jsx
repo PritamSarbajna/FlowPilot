@@ -68,17 +68,17 @@ export default function AuditPreviewWidget() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30, scale: 0.96 }}
+      initial={{ opacity: 0, y: 34, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT }}
+      transition={{ duration: 0.8, delay: 0.18, ease: EASE_OUT }}
       className="relative"
     >
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#0d1017]/95 to-[#06070a]/95 shadow-2xl shadow-black/70 backdrop-blur-xl">
+      <div className="trace-line relative overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#0d1017]/95 to-[#06070a]/95 shadow-2xl shadow-black/70 backdrop-blur-xl">
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
           <div className="flex items-center gap-3">
             <motion.div
-              whileHover={{ rotate: 18, scale: 1.08 }}
+              whileHover={{ rotate: 18, scale: 1.1 }}
               transition={SPRING_SNAPPY}
               className="rim flex h-9 w-9 items-center justify-center rounded-xl text-[#7fabff]"
             >
@@ -102,8 +102,8 @@ export default function AuditPreviewWidget() {
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-medium text-emerald-300"
           >
             <motion.span
-              animate={{ scale: [1, 1.35, 1], opacity: [0.85, 1, 0.85] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              animate={{ scale: [1, 1.5, 1], opacity: [0.65, 1, 0.65] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
               className="h-1.5 w-1.5 rounded-full bg-emerald-400"
             />
             Excellent
@@ -120,7 +120,8 @@ export default function AuditPreviewWidget() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  whileTap={{ scale: 0.96 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
                   className={`relative rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
                     active ? 'text-white' : 'text-[#8b93a3] hover:text-white'
                   }`}
@@ -145,9 +146,9 @@ export default function AuditPreviewWidget() {
             {activeTab === 'scorecard' && (
               <motion.div
                 key="scorecard"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.25, ease: EASE_OUT }}
                 className="space-y-5"
               >
@@ -156,16 +157,21 @@ export default function AuditPreviewWidget() {
                   className="spot flex flex-col items-center gap-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 sm:flex-row"
                 >
                   <motion.div
-                    initial={{ scale: 0.85, opacity: 0 }}
+                    initial={{ scale: 0.82, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.1, ...SPRING_BOUNCY }}
                     className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full"
-                    style={{
-                      background:
-                        'conic-gradient(#4d8dff 0deg, #34d399 240deg, #ffc06a 331.2deg, rgba(255,255,255,0.06) 0deg)',
-                    }}
                   >
-                    <div className="absolute inset-[7px] flex flex-col items-center justify-center rounded-full bg-[#07090f]">
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+                      className="absolute inset-0 rounded-full"
+                      style={{
+                        background:
+                          'conic-gradient(#4d8dff 0deg, #34d399 240deg, #ffc06a 331.2deg, rgba(255,255,255,0.06) 0deg)',
+                      }}
+                    />
+                    <div className="relative z-10 flex h-[94px] w-[94px] flex-col items-center justify-center rounded-full bg-[#07090f]">
                       <span className="text-3xl font-bold text-white">
                         <AnimatedNumber value={92} />
                       </span>
@@ -190,10 +196,10 @@ export default function AuditPreviewWidget() {
                       ].map((badge, idx) => (
                         <motion.span
                           key={badge.label}
-                          initial={{ opacity: 0, scale: 0.9 }}
+                          initial={{ opacity: 0, scale: 0.88 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: 0.25 + idx * 0.06, ...SPRING_SNAPPY }}
-                          whileHover={{ y: -2 }}
+                          whileHover={{ y: -2, scale: 1.04 }}
                           className={`rounded-full px-2.5 py-1 ${badge.cls}`}
                         >
                           {badge.label}
@@ -208,10 +214,10 @@ export default function AuditPreviewWidget() {
                     <motion.div
                       key={category.name}
                       onMouseMove={trackPointer}
-                      initial={{ opacity: 0, y: 12 }}
+                      initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.12 + index * 0.05, duration: 0.35, ease: EASE_OUT }}
-                      whileHover={{ y: -3, borderColor: 'rgba(255,255,255,0.2)' }}
+                      transition={{ delay: 0.14 + index * 0.06, duration: 0.36, ease: EASE_OUT }}
+                      whileHover={{ y: -4, borderColor: 'rgba(77,141,255,0.4)' }}
                       className="spot rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -227,7 +233,7 @@ export default function AuditPreviewWidget() {
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${category.score}%` }}
-                          transition={{ duration: 0.85, delay: 0.15 + index * 0.07, ease: EASE_OUT }}
+                          transition={{ duration: 0.9, delay: 0.18 + index * 0.07, ease: EASE_OUT }}
                           className={`h-full rounded-full bg-gradient-to-r ${getBarColor(category.score)}`}
                         />
                       </div>
@@ -240,9 +246,9 @@ export default function AuditPreviewWidget() {
             {activeTab === 'findings' && (
               <motion.div
                 key="findings"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.25, ease: EASE_OUT }}
                 className="space-y-3"
               >
@@ -252,10 +258,10 @@ export default function AuditPreviewWidget() {
                     <motion.div
                       key={item.title}
                       onMouseMove={trackPointer}
-                      initial={{ opacity: 0, x: -16 }}
+                      initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.07, duration: 0.32, ease: EASE_OUT }}
-                      whileHover={{ x: 4, borderColor: 'rgba(255,255,255,0.18)' }}
+                      transition={{ delay: idx * 0.08, duration: 0.35, ease: EASE_OUT }}
+                      whileHover={{ x: 5, borderColor: 'rgba(77,141,255,0.35)' }}
                       className="spot rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 transition-colors"
                     >
                       <div className="flex items-start gap-3">
@@ -292,9 +298,9 @@ export default function AuditPreviewWidget() {
             {activeTab === 'resources' && (
               <motion.div
                 key="resources"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.25, ease: EASE_OUT }}
                 className="space-y-4"
               >
@@ -307,10 +313,10 @@ export default function AuditPreviewWidget() {
                   ].map((stat, idx) => (
                     <motion.div
                       key={stat.label}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.05, duration: 0.3, ease: EASE_OUT }}
-                      whileHover={{ y: -2 }}
+                      transition={{ delay: idx * 0.06, duration: 0.32, ease: EASE_OUT }}
+                      whileHover={{ y: -3 }}
                       className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"
                     >
                       <p className="text-[11px] text-[#8b93a3]">{stat.label}</p>

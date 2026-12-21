@@ -64,7 +64,7 @@ button {
 }
 
 .cosmic-card:hover {
-  border-color: rgba(77, 141, 255, 0.35);
+  border-color: rgba(77, 141, 255, 0.4);
 }
 
 .spot {
@@ -82,8 +82,8 @@ button {
   transition: opacity 0.3s ease;
   background: radial-gradient(
     340px circle at var(--x, 50%) var(--y, 50%),
-    rgba(47, 123, 255, 0.18),
-    rgba(255, 192, 106, 0.05) 45%,
+    rgba(47, 123, 255, 0.2),
+    rgba(255, 192, 106, 0.06) 45%,
     transparent 72%
   );
 }
@@ -299,27 +299,29 @@ button {
   box-shadow: 0 20px 50px -24px rgba(47, 123, 255, 0.35);
 }
 
-/* Enterprise workspace surfaces */
+/* Unified Landing-matched Obsidian & Cobalt Enterprise Workspace Surfaces */
 .ws-card {
-  background: #0a0a0a;
-  border: 1px solid #262626;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  background: linear-gradient(180deg, #0d1017 0%, #06070a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .ws-card:hover {
-  border-color: #3f3f46;
+  border-color: rgba(77, 141, 255, 0.36);
+  box-shadow: 0 16px 40px -24px rgba(47, 123, 255, 0.35);
 }
 
 .ws-primary {
-  background: #fafafa;
-  border: 1px solid #fafafa;
-  color: #09090b;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  background: linear-gradient(180deg, #3b85ff 0%, #2463eb 100%);
+  border: 1px solid rgba(127, 171, 255, 0.45);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -10px rgba(47, 123, 255, 0.7), inset 0 1px rgba(255, 255, 255, 0.25);
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ws-primary:hover {
-  background: #e4e4e7;
-  border-color: #e4e4e7;
+  filter: brightness(1.12);
+  box-shadow: 0 10px 28px -8px rgba(47, 123, 255, 0.85), inset 0 1px rgba(255, 255, 255, 0.35);
 }
 
 .ws-primary:disabled {
@@ -328,30 +330,19 @@ button {
 }
 
 .ws-secondary {
-  background: #121212;
-  border: 1px solid #262626;
-  color: #e5e5e5;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .ws-secondary:hover {
-  background: #1a1a1a;
-  border-color: #404040;
+  background: rgba(47, 123, 255, 0.12);
+  border-color: rgba(77, 141, 255, 0.45);
   color: #ffffff;
 }
 
 .ws-secondary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
