@@ -2,6 +2,11 @@
 import 'dotenv/config';
 import './models/index.js';
 import authRoutes from './routes/auth.routes.js';
+import websiteRoutes from './routes/website.routes.js';
+import auditRoutes from './routes/audit.routes.js';
+import subscriptionRoutes from './routes/subscription.routes.js';
+import adminRoutes from './routes/admin.routes.js';   
+import { startAuditScheduler } from './services/auditScheduler.service.js';
 
 import express from 'express';
 import cors from 'cors';
@@ -18,10 +23,20 @@ app.use(cors({
   credentials: true,
 }));
 
+// Preserve the original body for Razorpay webhook signature verification.
+app.use(
+  '/api/subscriptions/webhook',
+  express.raw({ type: 'application/json' })
+);
+
 app.use(express.json());
 app.use(cookieParser());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/websites', websiteRoutes);
+app.use('/api/audits', auditRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -49,11 +64,18 @@ app.use((err, req, res, next) => {
 });
 
 const startServer = async () => {
-  await connectDatabase();
+  try {
+    await connectDatabase();
 
-  app.listen(PORT, () => {
-    console.log(`FlowPilot API running on port ${PORT}`);
-  });
+    startAuditScheduler();
+
+    app.listen(PORT, () => {
+      console.log(`FlowPilot API running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to start FlowPilot server:', error);
+    process.exit(1);
+  }
 };
 
 startServer();

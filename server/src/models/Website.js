@@ -55,6 +55,34 @@ const websiteSchema = new mongoose.Schema(
       enum: ['pending', 'running', 'completed', 'failed'],
       default: null,
     },
+
+    retryCount: {
+  type: Number,
+  default: 0,
+  min: 0,
+},
+
+nextRetryAt: {
+  type: Date,
+  default: null,
+  index: true,
+},
+
+lastAuditError: {
+  type: String,
+  default: null,
+},
+    
+    auditLockToken: {
+      type: String,
+      default: null,
+    },
+
+    auditLockExpiresAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
   },
   {
     timestamps: true,

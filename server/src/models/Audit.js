@@ -62,6 +62,11 @@ const auditSchema = new mongoose.Schema(
       default: 'pending',
     },
 
+    aiGenerationLockUntil: {
+      type: Date,
+      default: null,
+    },
+
     error: {
       type: String,
       default: null,

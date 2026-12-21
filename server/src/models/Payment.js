@@ -18,8 +18,8 @@ const paymentSchema = new mongoose.Schema(
 
     provider: {
       type: String,
-      enum: ['mock'],
-      default: 'mock',
+      enum: ['mock', 'razorpay'],
+      default: 'razorpay',
     },
 
     providerPaymentId: {
@@ -28,9 +28,10 @@ const paymentSchema = new mongoose.Schema(
       unique: true,
     },
 
-    providerEventId: {
+    providerOrderId: {
       type: String,
       default: null,
+      index: true,
     },
 
     plan: {
@@ -58,16 +59,6 @@ const paymentSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
-);
-
-paymentSchema.index(
-  { providerEventId: 1 },
-  {
-    unique: true,
-    partialFilterExpression: {
-      providerEventId: { $type: 'string' },
-    },
   }
 );
 

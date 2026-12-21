@@ -43,10 +43,36 @@ const subscriptionSchema = new mongoose.Schema(
       default: false,
     },
 
+    lastWebhookCreatedAt: {
+      type: Date,
+      default: null,
+    },
+
     provider: {
       type: String,
-      enum: ['mock'],
+      enum: ['mock', 'razorpay'],
       default: 'mock',
+    },
+
+    providerCustomerId: {
+      type: String,
+      default: null,
+    },
+
+    providerSubscriptionId: {
+      type: String,
+      default: null,
+    },
+
+    pendingPlan: {
+      type: String,
+      enum: ['pro', 'business', null],
+      default: null,
+    },
+
+    pendingProviderSubscriptionId: {
+      type: String,
+      default: null,
     },
   },
   {
