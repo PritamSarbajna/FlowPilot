@@ -8,7 +8,6 @@ import {
   RefreshCw,
   AlertCircle,
   LoaderCircle,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -16,7 +15,6 @@ import {
 import api from "../api/axios";
 import WebsiteCard from "../components/dashboard/WebsiteCard";
 import AddWebsiteModal from "../components/dashboard/AddWebsiteModal";
-import { PageHeader, SpotCard } from "../components/ui/CosmicUI";
 
 export default function Websites() {
   const [websites, setWebsites] = useState([]);
@@ -148,68 +146,71 @@ export default function Websites() {
     );
   });
 
+  const auditedCount = websites.filter(
+    (website) => website.lastAuditStatus === "completed",
+  ).length;
+  const failedCount = websites.filter(
+    (website) => website.lastAuditStatus === "failed",
+  ).length;
+
   return (
     <div>
-      <PageHeader
-        eyebrow="Website management"
-        title="Your websites."
-        description="Manage your domains and run automated or on-demand SEO monitoring."
-        action={
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitError("");
-              setModalOpen(true);
-            }}
-            className="rim inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white"
-          >
-            <Plus size={17} />
-            Add website
-          </button>
-        }
-      />
+      {/* Header toolbar */}
+      <div className="flex flex-col justify-between gap-3 border-b border-neutral-800 px-6 py-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-base font-semibold text-white">Websites</h1>
+          <p className="mt-0.5 text-xs text-neutral-500">
+            Monitored domains and on-demand audit controls
+          </p>
+        </div>
 
-      {/* Summary */}
-      <div className="mb-7 grid gap-4 sm:grid-cols-2">
-        <SpotCard index={0} className="trace-line flex items-center gap-4 p-5">
-          <div className="rim rounded-xl p-3 text-[#7fabff]">
-            <Globe size={22} />
-          </div>
-
-          <div>
-            <p className="text-xs text-[#8b93a3]">Total websites</p>
-            <p className="mt-1 text-2xl font-bold text-white">
-              {loading ? "—" : websites.length}
-            </p>
-          </div>
-        </SpotCard>
-
-        <SpotCard delay={0.08} className="trace-line flex items-center gap-4 p-5">
-          <div className="rim rounded-xl p-3 text-[#ffc06a]">
-            <Sparkles size={22} />
-          </div>
-
-          <div>
-            <p className="text-xs text-[#8b93a3]">Completed scans</p>
-            <p className="mt-1 text-2xl font-bold text-white">
-              {loading
-                ? "—"
-                : websites.filter((w) => w.lastAuditStatus === "completed").length}
-            </p>
-          </div>
-        </SpotCard>
+        <button
+          type="button"
+          onClick={() => {
+            setSubmitError("");
+            setModalOpen(true);
+          }}
+          className="ws-primary inline-flex h-8 w-fit items-center gap-1.5 rounded px-3 text-xs font-medium"
+        >
+          <Plus size={13} />
+          Add website
+        </button>
       </div>
 
-      {/* Search and refresh */}
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-        <div className="flex h-12 flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#070a10] px-4 transition focus-within:border-[#4d8dff]/60 focus-within:ring-2 focus-within:ring-[#2f7bff]/15">
-          <Search size={17} className="text-[#8b93a3]" />
+      {/* Edge-to-edge counters */}
+      <div className="grid divide-y divide-neutral-800 border-b border-neutral-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="px-6 py-4">
+          <p className="text-xs text-neutral-500">Total domains</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
+            {loading ? "—" : websites.length}
+          </p>
+        </div>
+
+        <div className="px-6 py-4">
+          <p className="text-xs text-neutral-500">Audit completed</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
+            {loading ? "—" : auditedCount}
+          </p>
+        </div>
+
+        <div className="px-6 py-4">
+          <p className="text-xs text-neutral-500">Failed</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
+            {loading ? "—" : failedCount}
+          </p>
+        </div>
+      </div>
+
+      {/* Search toolbar */}
+      <div className="flex flex-col gap-2.5 border-b border-neutral-800 px-6 py-3 sm:flex-row sm:items-center">
+        <div className="flex h-8 flex-1 items-center gap-2 rounded border border-neutral-800 bg-[#121212] px-3 transition focus-within:border-neutral-600">
+          <Search size={13} className="text-neutral-500" />
 
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search your websites..."
-            className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-600"
+            placeholder="Filter by hostname or name..."
+            className="w-full bg-transparent text-xs text-white outline-none placeholder:text-neutral-600"
           />
 
           {search && (
@@ -217,9 +218,9 @@ export default function Websites() {
               type="button"
               onClick={() => setSearch("")}
               aria-label="Clear search"
-              className="text-slate-500 transition hover:text-white"
+              className="text-neutral-500 hover:text-white"
             >
-              <X size={16} />
+              <X size={13} />
             </button>
           )}
         </div>
@@ -228,72 +229,59 @@ export default function Websites() {
           type="button"
           onClick={() => loadWebsites(true)}
           disabled={loading || refreshing}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#070a10] px-5 text-sm text-slate-300 transition hover:border-white/25 hover:bg-white/[0.04] disabled:opacity-50"
+          className="ws-secondary flex h-8 items-center justify-center gap-1.5 rounded px-3 text-xs font-medium"
         >
-          <RefreshCw size={16} className={refreshing ? "animate-spin text-[#4d8dff]" : ""} />
+          <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
           Refresh
         </button>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-rose-400/25 bg-rose-500/[0.08] p-4 text-sm text-rose-300">
-          <AlertCircle size={18} />
+        <div className="flex items-center gap-2.5 border-b border-neutral-800 bg-red-950/30 px-6 py-3 text-xs text-red-300">
+          <AlertCircle size={14} />
           <span className="flex-1">{error}</span>
-
           <button
             type="button"
             onClick={() => loadWebsites(true)}
-            className="font-semibold hover:text-white"
+            className="font-medium underline hover:text-white"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* Website cards */}
+      {/* Hairline 1px grid of domains */}
       {loading ? (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-px border-b border-neutral-800 bg-neutral-800 md:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="cosmic-card h-[290px] animate-pulse rounded-2xl"
-            />
+            <div key={item} className="h-44 animate-pulse bg-[#0a0a0a]" />
           ))}
         </div>
       ) : filteredWebsites.length > 0 ? (
-        <motion.div layout className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {filteredWebsites.map((website, index) => (
-              <WebsiteCard
-                key={website._id}
-                website={website}
-                index={index}
-                onDelete={setDeleteTarget}
-                onRunAudit={handleRunAudit}
-                auditing={auditingWebsiteId === website._id}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="grid gap-px border-b border-neutral-800 bg-neutral-800 md:grid-cols-2 xl:grid-cols-3">
+          {filteredWebsites.map((website) => (
+            <WebsiteCard
+              key={website._id}
+              website={website}
+              onDelete={setDeleteTarget}
+              onRunAudit={handleRunAudit}
+              auditing={auditingWebsiteId === website._id}
+            />
+          ))}
+        </div>
       ) : (
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="cosmic-card flex min-h-[350px] flex-col items-center justify-center rounded-2xl border-dashed px-6 text-center"
-        >
-          <div className="rim mb-5 flex h-16 w-16 items-center justify-center rounded-2xl text-[#7fabff]">
-            <Globe size={29} />
-          </div>
+        <div className="flex min-h-[260px] flex-col items-center justify-center border-b border-neutral-800 px-6 text-center">
+          <Globe className="text-neutral-600" size={20} />
 
-          <h2 className="text-xl font-semibold text-white">
-            {search ? "No matching websites" : "Your workspace is waiting"}
+          <h2 className="mt-3 text-sm font-medium text-white">
+            {search ? "No matching websites" : "No websites configured"}
           </h2>
 
-          <p className="mt-3 max-w-md text-sm leading-6 text-[#8b93a3]">
+          <p className="mt-1 max-w-sm text-xs text-neutral-500">
             {search
               ? "Try searching with another domain or website name."
-              : "Add your first website to start building your SEO intelligence workspace."}
+              : "Add your first website to begin running SEO audits."}
           </p>
 
           {!search && (
@@ -303,13 +291,13 @@ export default function Websites() {
                 setSubmitError("");
                 setModalOpen(true);
               }}
-              className="rim mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white"
+              className="ws-primary mt-4 inline-flex h-8 items-center gap-1.5 rounded px-3 text-xs font-medium"
             >
-              <Plus size={17} />
-              Add your first website
+              <Plus size={13} />
+              Add website
             </button>
           )}
-        </motion.div>
+        </div>
       )}
 
       {/* Add modal */}
@@ -334,42 +322,32 @@ export default function Websites() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => !deleting && setDeleteTarget(null)}
-              className="absolute inset-0 cursor-default bg-black/80 backdrop-blur-md"
+              className="absolute inset-0 cursor-default bg-black/75"
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="cosmic-card relative w-full max-w-sm rounded-2xl p-6 shadow-2xl"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.12 }}
+              className="relative w-full max-w-sm rounded-md border border-neutral-800 bg-[#0e0e0e] p-5 shadow-2xl"
             >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-300">
-                <Trash2 size={22} />
-              </div>
+              <h2 className="text-sm font-semibold text-white">Delete website</h2>
 
-              <h2 className="text-lg font-semibold text-white">
-                Delete this website?
-              </h2>
-
-              <p className="mt-2 break-all text-sm leading-6 text-[#8b93a3]">
-                You&apos;re about to remove{" "}
-                <span className="font-medium text-white">
+              <p className="mt-2 break-all text-xs leading-5 text-neutral-400">
+                Remove{" "}
+                <span className="font-mono text-white">
                   {deleteTarget.hostname}
                 </span>{" "}
-                from your workspace.
+                from your workspace? This does not affect your live website.
               </p>
 
-              <p className="mt-2 text-xs text-slate-500">
-                This removes the website record. It does not delete the actual
-                website.
-              </p>
-
-              <div className="mt-7 flex gap-3">
+              <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   disabled={deleting}
                   onClick={() => setDeleteTarget(null)}
-                  className="h-11 flex-1 rounded-xl border border-white/15 text-sm font-medium text-slate-300 transition hover:bg-white/5 disabled:opacity-50"
+                  className="ws-secondary h-8 rounded px-3 text-xs font-medium"
                 >
                   Cancel
                 </button>
@@ -378,12 +356,12 @@ export default function Websites() {
                   type="button"
                   disabled={deleting}
                   onClick={handleDeleteWebsite}
-                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded bg-red-600 px-3 text-xs font-medium text-white transition hover:bg-red-500 disabled:opacity-50"
                 >
                   {deleting ? (
-                    <LoaderCircle size={16} className="animate-spin" />
+                    <LoaderCircle size={13} className="animate-spin" />
                   ) : (
-                    <Trash2 size={15} />
+                    <Trash2 size={12} />
                   )}
                   Delete
                 </button>

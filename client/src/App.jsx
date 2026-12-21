@@ -1,4 +1,4 @@
-
+import { lazy, Suspense } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -9,47 +9,50 @@ import {
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
-
-import DashboardLayout from './layouts/DashboardLayout';
+import { PageFallback } from './components/ui/SuspenseFallback';
 
 import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Overview from './pages/Overview';
-import Websites from './pages/Websites';
-import Audits from './pages/Audits';
-import AuditReport from './pages/AuditReport';
-import Billing from './pages/Billing';
-import Admin from './pages/Admin';
+
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
+const Overview = lazy(() => import('./pages/Overview'));
+const Websites = lazy(() => import('./pages/Websites'));
+const Audits = lazy(() => import('./pages/Audits'));
+const AuditReport = lazy(() => import('./pages/AuditReport'));
+const Billing = lazy(() => import('./pages/Billing'));
+const Admin = lazy(() => import('./pages/Admin'));
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route element={<DashboardLayout />}>
-              <Route path="/dashboard" element={<Overview />} />
-              <Route path="/websites" element={<Websites />} />
-              <Route path="/audits" element={<Audits />} />
-              <Route path="/audits/:id" element={<AuditReport />} />
-              <Route path="/billing" element={<Billing />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard" element={<Overview />} />
+                <Route path="/websites" element={<Websites />} />
+                <Route path="/audits" element={<Audits />} />
+                <Route path="/audits/:id" element={<AuditReport />} />
+                <Route path="/billing" element={<Billing />} />
 
-              <Route element={<AdminRoute />}>
-                <Route path="/admin" element={<Admin />} />
+                <Route element={<AdminRoute />}>
+                  <Route path="/admin" element={<Admin />} />
+                </Route>
               </Route>
             </Route>
-          </Route>
 
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
-        </Routes>
+            <Route
+              path="*"
+              element={<Navigate to="/" replace />}
+            />
+          </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );

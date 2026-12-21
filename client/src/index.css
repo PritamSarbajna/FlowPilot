@@ -299,6 +299,52 @@ button {
   box-shadow: 0 20px 50px -24px rgba(47, 123, 255, 0.35);
 }
 
+/* Enterprise workspace surfaces */
+.ws-card {
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ws-card:hover {
+  border-color: #3f3f46;
+}
+
+.ws-primary {
+  background: #fafafa;
+  border: 1px solid #fafafa;
+  color: #09090b;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-primary:hover {
+  background: #e4e4e7;
+  border-color: #e4e4e7;
+}
+
+.ws-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ws-secondary {
+  background: #121212;
+  border: 1px solid #262626;
+  color: #e5e5e5;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ws-secondary:hover {
+  background: #1a1a1a;
+  border-color: #404040;
+  color: #ffffff;
+}
+
+.ws-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

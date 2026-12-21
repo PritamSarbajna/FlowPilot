@@ -17,8 +17,6 @@ import {
 
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
-import { PageHeader, SpotCard } from '../components/ui/CosmicUI';
-import { trackPointer } from '../utils/spotlight';
 
 export default function Admin() {
   const { user: currentUser } = useAuth();
@@ -129,233 +127,259 @@ export default function Admin() {
     fetchUsers(nextPage, search.trim());
   };
 
-  const activeOnPage = users.filter(
-    (item) => !item.isDisabled
-  ).length;
-
+  const activeOnPage = users.filter((item) => !item.isDisabled).length;
   const disabledOnPage = users.length - activeOnPage;
 
   return (
-    <div className="space-y-8 pb-10">
-      <PageHeader
-        eyebrow="Administrator workspace"
-        title="User management"
-        description="Manage accounts, monitor access, and control user permissions."
-        dotColor="bg-[#ffc06a]"
-        action={
-          <button
-            type="button"
-            onClick={() => fetchUsers(pagination.page, search.trim())}
-            disabled={loading}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#070a10] px-4 text-sm font-medium text-slate-300 transition hover:border-[#4d8dff]/40 hover:bg-white/[0.04] hover:text-white disabled:opacity-50"
-          >
-            <RefreshCw
-              size={16}
-              className={loading ? 'animate-spin text-[#4d8dff]' : ''}
-            />
-            Refresh
-          </button>
-        }
-      />
-
-      {/* Summary cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <SpotCard delay={0} className="trace-line p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-[#8b93a3]">Total users</span>
-            <div className="rim rounded-xl p-2.5 text-[#7fabff]">
-              <Users size={19} />
-            </div>
-          </div>
-          <p className="mt-4 text-3xl font-bold text-white">{pagination.total}</p>
-          <p className="mt-1 text-xs text-slate-500">Registered accounts</p>
-        </SpotCard>
-
-        <SpotCard delay={0.06} className="trace-line p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-[#8b93a3]">Active on page</span>
-            <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-2.5 text-emerald-300">
-              <UserCheck size={19} />
-            </div>
-          </div>
-          <p className="mt-4 text-3xl font-bold text-white">{activeOnPage}</p>
-          <p className="mt-1 text-xs text-slate-500">Currently enabled</p>
-        </SpotCard>
-
-        <SpotCard delay={0.12} className="trace-line p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-[#8b93a3]">Disabled on page</span>
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-rose-300">
-              <UserX size={19} />
-            </div>
-          </div>
-          <p className="mt-4 text-3xl font-bold text-white">{disabledOnPage}</p>
-          <p className="mt-1 text-xs text-slate-500">Access restricted</p>
-        </SpotCard>
-      </div>
-
-      {/* User table */}
-      <div onMouseMove={trackPointer} className="spot cosmic-card overflow-hidden rounded-2xl">
-        <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="font-semibold text-white">Registered accounts</h2>
-            <p className="mt-1 text-xs text-[#8b93a3]">
-              Search and manage FlowPilot users.
-            </p>
-          </div>
-
-          <div className="relative w-full sm:max-w-xs">
-            <Search
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8b93a3]"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search name or email..."
-              className="w-full rounded-xl border border-white/10 bg-black/60 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-[#4d8dff]/60 focus:ring-2 focus:ring-[#2f7bff]/15"
-            />
-          </div>
+    <div className="pb-10">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-3 border-b border-neutral-800 px-6 py-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-base font-semibold text-white">User Management</h1>
+          <p className="mt-0.5 text-xs text-neutral-500">
+            Registered accounts, roles, and access control
+          </p>
         </div>
 
-        <AnimatePresence mode="wait">
-          {loading ? (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex min-h-64 flex-col items-center justify-center gap-3"
+        <button
+          type="button"
+          onClick={() => fetchUsers(pagination.page, search.trim())}
+          disabled={loading}
+          className="ws-secondary inline-flex h-8 w-fit items-center gap-1.5 rounded px-3 text-xs font-medium"
+        >
+          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+          Refresh
+        </button>
+      </div>
+
+      {/* Summary strip */}
+      <div className="grid divide-y divide-neutral-800 border-b border-neutral-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="px-6 py-4">
+          <p className="text-xs text-neutral-500">Total users</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
+            {loading ? '—' : pagination.total}
+          </p>
+        </div>
+
+        <div className="px-6 py-4">
+          <p className="text-xs text-neutral-500">Active on page</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
+            {loading ? '—' : activeOnPage}
+          </p>
+        </div>
+
+        <div className="px-6 py-4">
+          <p className="text-xs text-neutral-500">Disabled on page</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-white">
+            {loading ? '—' : disabledOnPage}
+          </p>
+        </div>
+      </div>
+
+      {/* Search toolbar */}
+      <div className="flex items-center justify-between gap-3 border-b border-neutral-800 px-6 py-3">
+        <div className="relative w-full max-w-sm">
+          <Search
+            size={13}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by name or email..."
+            className="h-8 w-full rounded border border-neutral-800 bg-[#121212] pl-8 pr-3 text-xs text-white outline-none transition placeholder:text-neutral-600 focus:border-neutral-600"
+          />
+        </div>
+      </div>
+
+      {notice && (
+        <div className="flex items-center justify-between gap-3 border-b border-neutral-800 bg-emerald-950/30 px-6 py-3 text-xs text-emerald-300">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 size={14} />
+            {notice}
+          </span>
+          <button type="button" onClick={() => setNotice('')} aria-label="Dismiss">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* User Directory */}
+      <div className="border-b border-neutral-800">
+        {loading ? (
+          <div className="flex min-h-56 flex-col items-center justify-center gap-2">
+            <Loader2 size={18} className="animate-spin text-neutral-400" />
+            <p className="text-xs text-neutral-500">Loading accounts...</p>
+          </div>
+        ) : error ? (
+          <div className="flex min-h-56 flex-col items-center justify-center gap-2 px-6 text-center">
+            <AlertCircle size={20} className="text-red-400" />
+            <p className="text-xs text-red-300">{error}</p>
+            <button
+              type="button"
+              onClick={() => fetchUsers(pagination.page, search.trim())}
+              className="text-xs font-medium text-neutral-300 underline hover:text-white"
             >
-              <Loader2 size={27} className="animate-spin text-[#4d8dff]" />
-              <p className="text-sm text-[#8b93a3]">Loading accounts...</p>
-            </motion.div>
-          ) : error ? (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex min-h-64 flex-col items-center justify-center gap-3 px-5 text-center"
-            >
-              <AlertCircle size={30} className="text-rose-400" />
-              <p className="text-sm text-rose-300">{error}</p>
-              <button
-                type="button"
-                onClick={() => fetchUsers(pagination.page, search.trim())}
-                className="text-sm font-medium text-[#7fabff] hover:text-white"
-              >
-                Try again
-              </button>
-            </motion.div>
-          ) : users.length === 0 ? (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex min-h-64 flex-col items-center justify-center gap-3"
-            >
-              <Users size={32} className="text-slate-600" />
-              <p className="text-sm text-[#8b93a3]">No matching users found.</p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="users"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="overflow-x-auto"
-            >
-              <table className="w-full min-w-[760px] text-left">
+              Try again
+            </button>
+          </div>
+        ) : users.length === 0 ? (
+          <div className="flex min-h-56 flex-col items-center justify-center gap-2">
+            <Users size={20} className="text-neutral-600" />
+            <p className="text-xs text-neutral-400">No matching users found.</p>
+          </div>
+        ) : (
+          <>
+            {/* Mobile rows (< md) */}
+            <div className="divide-y divide-neutral-800/80 md:hidden">
+              {users.map((item) => {
+                const isSelf = item._id === currentUser?.id;
+
+                return (
+                  <div key={item._id} className="space-y-2.5 px-6 py-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-white">
+                          {item.name}
+                          {isSelf && (
+                            <span className="ml-1.5 text-[10px] text-neutral-400">(you)</span>
+                          )}
+                        </p>
+                        <p className="truncate font-mono text-[11px] text-neutral-500">{item.email}</p>
+                      </div>
+
+                      {item.role === 'admin' ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded border border-neutral-700 bg-neutral-900 px-1.5 py-0.5 text-[10px] font-medium text-neutral-200">
+                          <Shield size={10} /> Admin
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded border border-neutral-800 bg-neutral-950 px-1.5 py-0.5 text-[10px] text-neutral-400">
+                          User
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 text-[11px]">
+                        <span className={item.isDisabled ? 'text-red-400' : 'text-emerald-400'}>
+                          {item.isDisabled ? 'Disabled' : 'Active'}
+                        </span>
+                        <span className="text-neutral-500">{formatDate(item.createdAt)}</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={isSelf || updatingId === item._id}
+                        onClick={() => setConfirmUser(item)}
+                        className={`inline-flex h-7 items-center gap-1 rounded border px-2.5 text-[11px] font-medium transition ${
+                          isSelf
+                            ? 'cursor-not-allowed border-neutral-800 text-neutral-600'
+                            : item.isDisabled
+                              ? 'border-neutral-700 bg-neutral-900 text-neutral-200'
+                              : 'border-red-900 bg-red-950/30 text-red-300'
+                        }`}
+                      >
+                        {updatingId === item._id ? (
+                          <Loader2 size={11} className="animate-spin" />
+                        ) : item.isDisabled ? (
+                          <UserCheck size={11} />
+                        ) : (
+                          <UserX size={11} />
+                        )}
+                        {isSelf ? 'Protected' : item.isDisabled ? 'Enable' : 'Disable'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop table (>= md) */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[720px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.07] text-[10px] font-bold uppercase tracking-[0.15em] text-[#8b93a3]">
-                    <th className="px-6 py-4">User</th>
-                    <th className="px-6 py-4">Role</th>
-                    <th className="px-6 py-4">Joined</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Action</th>
+                  <tr className="border-b border-neutral-800 text-neutral-500">
+                    <th className="px-6 py-2.5 font-medium">User</th>
+                    <th className="px-4 py-2.5 font-medium">Role</th>
+                    <th className="px-4 py-2.5 font-medium">Joined</th>
+                    <th className="px-4 py-2.5 font-medium">Status</th>
+                    <th className="px-6 py-2.5 text-right font-medium">Action</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-neutral-800/70">
                   {users.map((item) => {
                     const isSelf = item._id === currentUser?.id;
 
                     return (
-                      <tr
-                        key={item._id}
-                        className="transition hover:bg-white/[0.03]"
-                      >
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-3">
-                            <div className="rim flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white">
-                              {item.name?.charAt(0)?.toUpperCase() || 'U'}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="max-w-52 truncate text-sm font-semibold text-white">
-                                {item.name}
-                                {isSelf && (
-                                  <span className="ml-2 text-[10px] font-medium text-[#ffc06a]">
-                                    YOU
-                                  </span>
-                                )}
-                              </p>
-                              <p className="mt-1 max-w-52 truncate text-xs text-[#8b93a3]">
-                                {item.email}
-                              </p>
-                            </div>
+                      <tr key={item._id} className="transition hover:bg-neutral-900/50">
+                        <td className="px-6 py-3">
+                          <div className="min-w-0">
+                            <p className="max-w-56 truncate font-medium text-neutral-200">
+                              {item.name}
+                              {isSelf && (
+                                <span className="ml-1.5 text-[10px] font-normal text-neutral-500">
+                                  (you)
+                                </span>
+                              )}
+                            </p>
+                            <p className="max-w-56 truncate font-mono text-[11px] text-neutral-500">
+                              {item.email}
+                            </p>
                           </div>
                         </td>
 
-                        <td className="px-6 py-5">
+                        <td className="px-4 py-3">
                           {item.role === 'admin' ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#2f7bff]/35 bg-[#2f7bff]/15 px-2.5 py-1.5 text-xs font-medium text-[#7fabff]">
-                              <Shield size={12} />
+                            <span className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[11px] font-medium text-neutral-200">
+                              <Shield size={10} />
                               Admin
                             </span>
                           ) : (
-                            <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#8b93a3]">
+                            <span className="rounded border border-neutral-800 px-2 py-0.5 text-[11px] text-neutral-400">
                               User
                             </span>
                           )}
                         </td>
 
-                        <td className="px-6 py-5 text-xs text-[#8b93a3]">
+                        <td className="px-4 py-3 text-neutral-400">
                           {formatDate(item.createdAt)}
                         </td>
 
-                        <td className="px-6 py-5">
+                        <td className="px-4 py-3">
                           {item.isDisabled ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-300">
-                              <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+                            <span className="inline-flex items-center gap-1.5 text-red-400">
+                              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
                               Disabled
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                            <span className="inline-flex items-center gap-1.5 text-neutral-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                               Active
                             </span>
                           )}
                         </td>
 
-                        <td className="px-6 py-5 text-right">
+                        <td className="px-6 py-3 text-right">
                           <button
                             type="button"
                             disabled={isSelf || updatingId === item._id}
                             onClick={() => setConfirmUser(item)}
-                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition ${
+                            className={`inline-flex h-7 items-center gap-1.5 rounded border px-2.5 text-[11px] font-medium transition ${
                               isSelf
-                                ? 'cursor-not-allowed border-white/[0.05] text-slate-600'
+                                ? 'cursor-not-allowed border-neutral-800 text-neutral-600'
                                 : item.isDisabled
-                                  ? 'border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-300 hover:bg-emerald-500/15'
-                                  : 'border-rose-500/20 bg-rose-500/[0.06] text-rose-300 hover:bg-rose-500/15'
+                                  ? 'border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800'
+                                  : 'border-red-900 bg-red-950/30 text-red-300 hover:bg-red-950/60'
                             }`}
                           >
                             {updatingId === item._id ? (
-                              <Loader2 size={13} className="animate-spin" />
+                              <Loader2 size={11} className="animate-spin" />
                             ) : item.isDisabled ? (
-                              <UserCheck size={13} />
+                              <UserCheck size={11} />
                             ) : (
-                              <UserX size={13} />
+                              <UserX size={11} />
                             )}
                             {isSelf
                               ? 'Protected'
@@ -369,13 +393,13 @@ export default function Admin() {
                   })}
                 </tbody>
               </table>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </>
+        )}
 
         {/* Pagination */}
-        <div className="flex flex-col justify-between gap-3 border-t border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center">
-          <p className="text-xs text-[#8b93a3]">
+        <div className="flex flex-col justify-between gap-3 border-t border-neutral-800 px-6 py-3 sm:flex-row sm:items-center">
+          <p className="text-xs text-neutral-500">
             Showing {users.length} of {pagination.total} accounts
           </p>
 
@@ -384,13 +408,13 @@ export default function Admin() {
               type="button"
               disabled={pagination.page <= 1 || loading}
               onClick={() => pageChange(pagination.page - 1)}
-              className="rounded-lg border border-white/10 p-2 text-slate-400 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
+              className="ws-secondary flex h-7 w-7 items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Previous page"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={13} />
             </button>
 
-            <span className="min-w-24 text-center text-xs text-[#8b93a3]">
+            <span className="min-w-20 text-center text-xs text-neutral-400">
               Page {pagination.page} of {Math.max(1, pagination.totalPages)}
             </span>
 
@@ -398,34 +422,14 @@ export default function Admin() {
               type="button"
               disabled={pagination.page >= pagination.totalPages || loading}
               onClick={() => pageChange(pagination.page + 1)}
-              className="rounded-lg border border-white/10 p-2 text-slate-400 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
+              className="ws-secondary flex h-7 w-7 items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Next page"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={13} />
             </button>
           </div>
         </div>
       </div>
-
-      {/* Success notice */}
-      <AnimatePresence>
-        {notice && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-3 text-sm text-emerald-300"
-          >
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={17} />
-              {notice}
-            </span>
-            <button type="button" onClick={() => setNotice('')} aria-label="Dismiss">
-              <X size={16} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Confirmation modal */}
       <AnimatePresence>
@@ -434,7 +438,7 @@ export default function Admin() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-5 backdrop-blur-md"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-5"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) {
                 setConfirmUser(null);
@@ -442,47 +446,37 @@ export default function Admin() {
             }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              className="cosmic-card w-full max-w-md rounded-2xl p-6 shadow-2xl"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.12 }}
+              className="w-full max-w-md rounded-md border border-neutral-800 bg-[#0e0e0e] p-5 shadow-2xl"
             >
-              <div className="mb-5 flex items-center justify-between">
-                <div
-                  className={`rounded-xl p-3 ${
-                    confirmUser.isDisabled
-                      ? 'bg-emerald-500/10 text-emerald-300'
-                      : 'bg-rose-500/10 text-rose-300'
-                  }`}
-                >
-                  {confirmUser.isDisabled ? <UserCheck size={22} /> : <UserX size={22} />}
-                </div>
-
+              <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+                <h3 className="text-sm font-semibold text-white">
+                  {confirmUser.isDisabled ? 'Enable account' : 'Disable account'}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setConfirmUser(null)}
-                  className="rounded-lg p-2 text-slate-500 hover:bg-white/5 hover:text-white"
+                  className="rounded p-1 text-neutral-500 hover:bg-neutral-800 hover:text-white"
                   aria-label="Close dialog"
                 >
-                  <X size={18} />
+                  <X size={15} />
                 </button>
               </div>
 
-              <h3 className="text-xl font-bold text-white">
-                {confirmUser.isDisabled ? 'Enable this account?' : 'Disable this account?'}
-              </h3>
-
-              <p className="mt-3 text-sm leading-6 text-[#8b93a3]">
+              <p className="mt-4 text-xs leading-5 text-neutral-400">
                 {confirmUser.isDisabled
-                  ? `Restore access for ${confirmUser.name}? They will be able to use FlowPilot again.`
+                  ? `Restore access for ${confirmUser.name}? They will be able to sign in and use FlowPilot again.`
                   : `Restrict ${confirmUser.name}'s access to FlowPilot? Their existing session will no longer be authorized.`}
               </p>
 
-              <div className="mt-6 flex gap-3">
+              <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmUser(null)}
-                  className="flex-1 rounded-xl border border-white/15 px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5"
+                  className="ws-secondary h-8 rounded px-3 text-xs font-medium"
                 >
                   Cancel
                 </button>
@@ -490,10 +484,10 @@ export default function Admin() {
                 <button
                   type="button"
                   onClick={handleStatusChange}
-                  className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-white transition ${
+                  className={`h-8 rounded px-3.5 text-xs font-medium text-white transition ${
                     confirmUser.isDisabled
-                      ? 'bg-emerald-600 hover:bg-emerald-500'
-                      : 'bg-rose-600 hover:bg-rose-500'
+                      ? 'bg-neutral-100 !text-black hover:bg-neutral-300'
+                      : 'bg-red-600 hover:bg-red-500'
                   }`}
                 >
                   Confirm
@@ -503,7 +497,6 @@ export default function Admin() {
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }

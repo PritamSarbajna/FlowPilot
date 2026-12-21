@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 
 import { useAuth } from '../../context/AuthContext';
+import { EASE_OUT, SPRING_SNAPPY } from '../../utils/motion';
 
 export default function LoginForm({
   initialEmail = '',
@@ -49,9 +50,10 @@ export default function LoginForm({
         <AnimatePresence>
           {successMessage && (
             <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
               className="flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-3.5 py-3 text-xs leading-5 text-emerald-300"
               role="status"
             >
@@ -62,9 +64,9 @@ export default function LoginForm({
         </AnimatePresence>
 
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
+          transition={{ delay: 0.08, duration: 0.4, ease: EASE_OUT }}
         >
           <label className="auth-label">Email address</label>
 
@@ -84,9 +86,9 @@ export default function LoginForm({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
+          transition={{ delay: 0.16, duration: 0.4, ease: EASE_OUT }}
         >
           <div className="mb-2 flex justify-between">
             <label className="auth-label mb-0">Password</label>
@@ -108,23 +110,36 @@ export default function LoginForm({
               required
             />
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.85 }}
               onClick={() => setShowPassword((prev) => !prev)}
               className="shrink-0 text-slate-400 transition hover:text-white"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={showPassword ? 'hide' : 'show'}
+                  initial={{ opacity: 0, scale: 0.75 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.75 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-flex"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
           </div>
         </motion.div>
 
         <AnimatePresence>
           {error && (
             <motion.div
-              initial={{ opacity: 0, height: 0, y: -5 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
+              initial={{ opacity: 0, height: 0, x: -6 }}
+              animate={{ opacity: 1, height: 'auto', x: [0, -4, 4, -2, 0] }}
               exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
               className="auth-error"
               role="alert"
             >
@@ -134,10 +149,13 @@ export default function LoginForm({
         </AnimatePresence>
 
         <motion.button
-          whileHover={{ scale: 1.015 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.24, duration: 0.38, ease: EASE_OUT }}
+          whileHover={{ scale: 1.015, y: -1 }}
           whileTap={{ scale: 0.98 }}
           disabled={loading}
-          className="auth-submit"
+          className="auth-submit group"
           type="submit"
         >
           {loading ? (
@@ -147,13 +165,22 @@ export default function LoginForm({
             </span>
           ) : (
             <>
-              Sign in <ArrowRight size={18} />
+              Sign in{' '}
+              <ArrowRight
+                size={18}
+                className="transition-transform group-hover:translate-x-1"
+              />
             </>
           )}
         </motion.button>
       </form>
 
-      <p className="mt-7 text-center text-sm text-[#8b93a3]">
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.32, ...SPRING_SNAPPY }}
+        className="mt-7 text-center text-sm text-[#8b93a3]"
+      >
         Don&apos;t have an account?{' '}
         {onSwitchToRegister ? (
           <button
@@ -171,7 +198,7 @@ export default function LoginForm({
             Create account
           </Link>
         )}
-      </p>
+      </motion.p>
     </>
   );
 }

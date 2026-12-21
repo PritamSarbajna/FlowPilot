@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 
 import { useAuth } from '../../context/AuthContext';
+import { EASE_OUT } from '../../utils/motion';
 
 export default function RegisterForm({
   onSuccess,
@@ -61,9 +62,9 @@ export default function RegisterForm({
     <>
       <form onSubmit={handleSubmit} className="space-y-5">
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
+          transition={{ delay: 0.06, duration: 0.4, ease: EASE_OUT }}
         >
           <label className="auth-label">Full name</label>
           <div className="auth-input-wrapper">
@@ -82,9 +83,9 @@ export default function RegisterForm({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          transition={{ delay: 0.14, duration: 0.4, ease: EASE_OUT }}
         >
           <label className="auth-label">Email address</label>
           <div className="auth-input-wrapper">
@@ -102,27 +103,40 @@ export default function RegisterForm({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
+          transition={{ delay: 0.22, duration: 0.4, ease: EASE_OUT }}
         >
           <div className="mb-2 flex items-center justify-between">
             <label className="auth-label mb-0">Password</label>
-            <span
-              className={`text-xs transition-colors ${
-                form.password.length === 0
-                  ? 'text-[#8b93a3]'
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={
+                  form.password.length === 0
+                    ? 'empty'
+                    : passwordReady
+                      ? 'valid'
+                      : 'short'
+                }
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.16 }}
+                className={`text-xs transition-colors ${
+                  form.password.length === 0
+                    ? 'text-[#8b93a3]'
+                    : passwordReady
+                      ? 'text-emerald-400'
+                      : 'text-[#ffc06a]'
+                }`}
+              >
+                {form.password.length === 0
+                  ? 'Min 8 characters'
                   : passwordReady
-                    ? 'text-emerald-400'
-                    : 'text-[#ffc06a]'
-              }`}
-            >
-              {form.password.length === 0
-                ? 'Min 8 characters'
-                : passwordReady
-                  ? 'Length valid'
-                  : `${8 - form.password.length} more needed`}
-            </span>
+                    ? 'Length valid'
+                    : `${8 - form.password.length} more needed`}
+              </motion.span>
+            </AnimatePresence>
           </div>
 
           <div className="auth-input-wrapper">
@@ -138,23 +152,36 @@ export default function RegisterForm({
               required
             />
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.85 }}
               onClick={() => setShowPassword((prev) => !prev)}
               className="shrink-0 text-slate-400 transition hover:text-white"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={showPassword ? 'hide' : 'show'}
+                  initial={{ opacity: 0, scale: 0.75 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.75 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-flex"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
           </div>
         </motion.div>
 
         <AnimatePresence>
           {error && (
             <motion.div
-              initial={{ opacity: 0, height: 0, y: -5 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
+              initial={{ opacity: 0, height: 0, x: -6 }}
+              animate={{ opacity: 1, height: 'auto', x: [0, -4, 4, -2, 0] }}
               exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
               className="auth-error"
               role="alert"
             >
@@ -164,10 +191,13 @@ export default function RegisterForm({
         </AnimatePresence>
 
         <motion.button
-          whileHover={{ scale: 1.015 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.38, ease: EASE_OUT }}
+          whileHover={{ scale: 1.015, y: -1 }}
           whileTap={{ scale: 0.98 }}
           disabled={loading}
-          className="auth-submit"
+          className="auth-submit group"
           type="submit"
         >
           {loading ? (
@@ -177,13 +207,22 @@ export default function RegisterForm({
             </span>
           ) : (
             <>
-              Create account <ArrowRight size={18} />
+              Create account{' '}
+              <ArrowRight
+                size={18}
+                className="transition-transform group-hover:translate-x-1"
+              />
             </>
           )}
         </motion.button>
       </form>
 
-      <p className="mt-7 text-center text-sm text-[#8b93a3]">
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.38 }}
+        className="mt-7 text-center text-sm text-[#8b93a3]"
+      >
         Already have an account?{' '}
         {onSwitchToLogin ? (
           <button
@@ -201,7 +240,7 @@ export default function RegisterForm({
             Sign in
           </Link>
         )}
-      </p>
+      </motion.p>
     </>
   );
 }

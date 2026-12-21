@@ -1,12 +1,22 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MotionConfig, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { Activity, ArrowRight, Check, LogOut, Menu, X } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
 import AuditPreviewWidget from '../components/landing/AuditPreviewWidget';
 import { AuditTabs, Flare, FX_CSS, Horizon, VisualCards } from '../components/landing/Effects.jsx';
+import { ScrollProgressBar } from '../components/ui/MotionPrimitives';
 import { trackPointer } from '../utils/spotlight';
+import { EASE_OUT, SPRING_BOUNCY, SPRING_SNAPPY } from '../utils/motion';
 
 const NAV = [
   ['Features', '#features'],
@@ -36,10 +46,24 @@ const WRAP = 'mx-auto max-w-6xl px-5 sm:px-8';
 
 function Heading({ title, text }) {
   return (
-    <div className="mb-12 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
+    <motion.div
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.55, ease: EASE_OUT }}
+      className="relative mb-12 flex flex-col justify-between gap-4 pb-6 md:flex-row md:items-end"
+    >
       <h2 className="max-w-xl text-3xl font-medium tracking-[-0.03em] sm:text-5xl">{title}</h2>
       <p className="max-w-xs text-sm leading-6 text-[#8b93a3]">{text}</p>
-    </div>
+      <motion.span
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 0.5 }}
+        transition={{ duration: 0.75, ease: EASE_OUT }}
+        className="absolute inset-x-0 bottom-0 h-px origin-left bg-white/10"
+      />
+    </motion.div>
   );
 }
 
@@ -69,16 +93,21 @@ function Statement() {
 const HEADLINE = 'Find what’s holding your site back in search';
 const CHECKS = ['Title tags', 'Meta descriptions', 'Headings', 'Canonical URLs', 'JSON-LD', 'Open Graph', 'Broken links', 'Alt text', 'Robots rules', 'Mobile viewport'];
 
-// Preview starts tilted back and flattens as you scroll
+// Preview starts tilted back and glides flat with spring physics as you scroll
 function TiltFrame({ children }) {
   const still = useReducedMotion();
   const { scrollY } = useScroll();
-  const rotateX = useTransform(scrollY, [0, 450], [22, 0]);
-  const scale = useTransform(scrollY, [0, 450], [0.92, 1]);
+  const rawRotateX = useTransform(scrollY, [0, 460], [22, 0]);
+  const rawScale = useTransform(scrollY, [0, 460], [0.92, 1]);
+  const rotateX = useSpring(rawRotateX, { stiffness: 160, damping: 26 });
+  const scale = useSpring(rawScale, { stiffness: 160, damping: 26 });
+
   return (
     <div className="relative -mt-4 [perspective:1200px] sm:-mt-6">
       <motion.div
         style={still ? undefined : { rotateX, scale }}
+        whileHover={still ? undefined : { y: -4 }}
+        transition={SPRING_SNAPPY}
         className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-white/[0.04] p-2 text-left shadow-[0_40px_120px_-30px_rgba(47,123,255,0.45)] backdrop-blur-md sm:p-3"
       >
         {children}
@@ -90,26 +119,51 @@ function TiltFrame({ children }) {
 export default function Landing() {
   const { user, loading, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState(null);
+  const still = useReducedMotion();
+
+  const footerRef = useRef(null);
+  const { scrollYProgress: footerProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  });
+  const wordmarkScale = useTransform(footerProgress, [0, 1], [0.92, 1]);
+  const wordmarkOpacity = useTransform(footerProgress, [0, 0.7, 1], [0.25, 0.75, 1]);
 
   const accountActions = loading ? (
     <div className="h-10 w-32 animate-pulse rounded-lg bg-white/5" />
   ) : user ? (
     <>
-      <Link to="/dashboard" className={PRIMARY}>Open dashboard</Link>
-      <button type="button" onClick={logout} className={GHOST} aria-label="Sign out">
+      <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+        <Link to="/dashboard" className={PRIMARY}>Open dashboard</Link>
+      </motion.div>
+      <motion.button
+        type="button"
+        onClick={logout}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.95 }}
+        className={GHOST}
+        aria-label="Sign out"
+      >
         <LogOut size={15} />
-      </button>
+      </motion.button>
     </>
   ) : (
     <>
-      <Link to="/login" className={GHOST}>Sign in</Link>
-      <Link to="/register" className={PRIMARY}>Get started</Link>
+      <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+        <Link to="/login" className={GHOST}>Sign in</Link>
+      </motion.div>
+      <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+        <Link to="/register" className={PRIMARY}>Get started</Link>
+      </motion.div>
     </>
   );
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="landing relative min-h-screen overflow-x-clip bg-black text-[#f2f4f8]">
+        <ScrollProgressBar />
+
         <style>{FX_CSS}</style>
         <style>{`
           .horizon { animation: breathe 7s ease-in-out infinite; }
@@ -119,34 +173,112 @@ export default function Landing() {
           @media (prefers-reduced-motion: reduce) { .horizon, .marquee { animation: none; } }
         `}</style>
 
-        <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/40 backdrop-blur-xl">
+        <motion.header
+          initial={{ y: -18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
+          className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/40 backdrop-blur-xl"
+        >
           <div className={`${WRAP} flex h-[72px] items-center justify-between`}>
-            <a href="#top" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <motion.a
+              href="#top"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+            >
               <Activity size={20} className="text-[#4d8dff]" /> FlowPilot
-            </a>
-            <nav aria-label="Primary" className="hidden gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 md:flex">
+            </motion.a>
+
+            <nav
+              aria-label="Primary"
+              onMouseLeave={() => setHoveredNav(null)}
+              className="hidden gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 md:flex"
+            >
               {NAV.map(([label, href]) => (
-                <a key={href} href={href} className="rounded-lg px-4 py-1.5 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white">
-                  {label}
+                <a
+                  key={href}
+                  href={href}
+                  onMouseEnter={() => setHoveredNav(href)}
+                  className="relative rounded-lg px-4 py-1.5 text-sm text-slate-300 transition hover:text-white"
+                >
+                  {hoveredNav === href && (
+                    <motion.span
+                      layoutId="landing-nav-hover"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-lg bg-white/10"
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
                 </a>
               ))}
             </nav>
+
             <div className="hidden gap-2 md:flex">{accountActions}</div>
-            <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} className="p-2 md:hidden">
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              className="p-2 md:hidden"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {menuOpen ? (
+                  <motion.span
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="inline-flex"
+                  >
+                    <X size={22} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="open"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="inline-flex"
+                  >
+                    <Menu size={22} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
           </div>
-          {menuOpen && (
-            <div className="space-y-1 border-t border-white/10 bg-black px-5 py-4 md:hidden">
-              {NAV.map(([label, href]) => (
-                <a key={href} href={href} onClick={() => setMenuOpen(false)} className="block py-2 text-slate-300">
-                  {label}
-                </a>
-              ))}
-              <div className="flex flex-wrap gap-2 pt-3">{accountActions}</div>
-            </div>
-          )}
-        </header>
+
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.24, ease: EASE_OUT }}
+                className="overflow-hidden border-t border-white/10 bg-black md:hidden"
+              >
+                <div className="space-y-1 px-5 py-4">
+                  {NAV.map(([label, href], idx) => (
+                    <motion.a
+                      key={href}
+                      href={href}
+                      onClick={() => setMenuOpen(false)}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className="block py-2 text-slate-300"
+                    >
+                      {label}
+                    </motion.a>
+                  ))}
+                  <div className="flex flex-wrap gap-2 pt-3">{accountActions}</div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.header>
 
         <main id="top">
           <section className="relative isolate -mt-[72px] overflow-hidden pb-24 pt-[152px] text-center sm:pt-[184px]">
@@ -154,33 +286,72 @@ export default function Landing() {
               <h1 className="[text-shadow:0_2px_24px_#000] mx-auto max-w-3xl text-5xl font-medium leading-[1.02] tracking-[-0.045em] sm:text-7xl">
                 {HEADLINE.split(' ').map((word, i) => (
                   <span key={i}>
-                    <motion.span className="inline-block" initial={{ opacity: 0, y: 30, filter: 'blur(12px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * 0.08, duration: 0.7 }}>
+                    <motion.span
+                      className="inline-block"
+                      initial={{ opacity: 0, y: 32, filter: 'blur(12px)' }}
+                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      transition={{ delay: i * 0.075, duration: 0.72, ease: EASE_OUT }}
+                    >
                       {word}
                     </motion.span>{' '}
                   </span>
                 ))}
               </h1>
-              <p className="[text-shadow:0_1px_12px_#000] mx-auto mt-6 max-w-xl text-base leading-7 text-slate-300">
+
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.52, duration: 0.65, ease: EASE_OUT }}
+                className="[text-shadow:0_1px_12px_#000] mx-auto mt-6 max-w-xl text-base leading-7 text-slate-300"
+              >
                 FlowPilot audits your website across six SEO categories, checks links, images and structured data, and shows you what to fix.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.66, duration: 0.6, ease: EASE_OUT }}
+                className="mt-8 flex flex-wrap justify-center gap-3"
+              >
                 {user ? (
                   <>
-                    <Link to="/dashboard" className={PRIMARY}>Go to dashboard <ArrowRight size={15} /></Link>
-                    <Link to="/websites" className={GHOST}>Manage websites</Link>
+                    <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }}>
+                      <Link to="/dashboard" className={`${PRIMARY} group`}>
+                        Go to dashboard
+                        <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.96 }}>
+                      <Link to="/websites" className={GHOST}>Manage websites</Link>
+                    </motion.div>
                   </>
                 ) : (
                   <>
-                    <Link to="/register" className={PRIMARY}>
-                      Create free account <ArrowRight size={15} />
-                    </Link>
-                    <Link to="/login" className={GHOST}>
-                      Sign in
-                    </Link>
+                    <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }}>
+                      <Link to="/register" className={`${PRIMARY} group`}>
+                        Create free account
+                        <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.96 }}>
+                      <Link to="/login" className={GHOST}>
+                        Sign in
+                      </Link>
+                    </motion.div>
                   </>
                 )}
-              </div>
-              {!user && <p className="mt-3 text-xs text-[#8b93a3]">Free plan, no card required</p>}
+              </motion.div>
+
+              {!user && (
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.85, duration: 0.5 }}
+                  className="mt-3 text-xs text-[#8b93a3]"
+                >
+                  Free plan, no card required
+                </motion.p>
+              )}
 
               <Horizon />
 
@@ -191,13 +362,19 @@ export default function Landing() {
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-[5] h-32 bg-gradient-to-t from-black via-black/80 to-transparent" />
           </section>
 
-          <div className="overflow-hidden border-y border-white/10 py-5 [mask-image:linear-gradient(90deg,transparent,black_15%,black_85%,transparent)]">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="overflow-hidden border-y border-white/10 py-5 [mask-image:linear-gradient(90deg,transparent,black_15%,black_85%,transparent)]"
+          >
             <div className="marquee flex w-max text-sm text-[#8b93a3]">
               {[...CHECKS, ...CHECKS].map((c, i) => (
-                <span key={i} className="whitespace-nowrap px-8">{c}</span>
+                <span key={i} className="whitespace-nowrap px-8 transition-colors hover:text-white">{c}</span>
               ))}
             </div>
-          </div>
+          </motion.div>
 
           <Statement />
 
@@ -211,13 +388,34 @@ export default function Landing() {
             <Heading title="Three steps to your first report" text="From adding a URL to a list of fixes." />
             <ol className="grid gap-8 md:grid-cols-3">
               {STEPS.map(([title, text], i) => (
-                <li key={title} className="relative border-t border-white/10 pt-5">
-                  <motion.span aria-hidden="true" className="absolute -top-px left-0 h-px w-full origin-left bg-white/20" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.6, duration: 0.6 }} />
+                <motion.li
+                  key={title}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ delay: i * 0.12, duration: 0.5, ease: EASE_OUT }}
+                  whileHover={{ y: -4 }}
+                  className="relative border-t border-white/10 pt-5"
+                >
+                  <motion.span
+                    aria-hidden="true"
+                    className="absolute -top-px left-0 h-px w-full origin-left bg-white/20"
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.25, duration: 0.65, ease: EASE_OUT }}
+                  />
                   <span aria-hidden="true" className="run absolute -top-px h-[2px] w-1/5 bg-gradient-to-r from-transparent via-[#ffc06a] to-[#2f7bff]" style={{ animationDelay: `${i}s` }} />
-                  <span className="rim inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm">{i + 1}</span>
+                  <motion.span
+                    whileHover={{ scale: 1.12, rotate: 6 }}
+                    transition={SPRING_BOUNCY}
+                    className="rim inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium"
+                  >
+                    {i + 1}
+                  </motion.span>
                   <h3 className="mt-6 text-xl font-medium">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#8b93a3]">{text}</p>
-                </li>
+                </motion.li>
               ))}
             </ol>
           </section>
@@ -225,11 +423,28 @@ export default function Landing() {
           <section id="pricing" className={`${WRAP} scroll-mt-24 py-16`}>
             <Heading title="Start free, upgrade for faster audits" text="Prices in INR, billed monthly through Razorpay." />
             <div className="grid gap-4 lg:grid-cols-3">
-              {PLANS.map((p) => (
-                <div key={p.name} onMouseMove={trackPointer} className={`spot ${CARD} flex flex-col p-7 ${p.popular ? '!border-[#2f7bff]/70 shadow-[0_-30px_80px_-40px_#2f7bff]' : ''}`}>
+              {PLANS.map((p, idx) => (
+                <motion.div
+                  key={p.name}
+                  onMouseMove={trackPointer}
+                  initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ delay: idx * 0.1, duration: 0.55, ease: EASE_OUT }}
+                  whileHover={{ y: -6 }}
+                  className={`spot ${CARD} flex flex-col p-7 transition-colors ${p.popular ? '!border-[#2f7bff]/70 shadow-[0_-30px_80px_-40px_#2f7bff]' : ''}`}
+                >
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-medium">{p.name}</h3>
-                    {p.popular && <span className="text-xs text-[#7fabff]">Most popular</span>}
+                    {p.popular && (
+                      <motion.span
+                        animate={still ? undefined : { opacity: [0.75, 1, 0.75] }}
+                        transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                        className="text-xs text-[#7fabff]"
+                      >
+                        Most popular
+                      </motion.span>
+                    )}
                   </div>
                   <p className="mt-1 text-sm text-[#8b93a3]">{p.note}</p>
                   <p className="mt-8 text-5xl font-medium tracking-[-0.04em]">
@@ -237,33 +452,51 @@ export default function Landing() {
                     <span className="text-sm tracking-normal text-[#8b93a3]"> / month</span>
                   </p>
                   <ul className="my-8 flex-1 space-y-3 border-t border-white/10 pt-6 text-sm text-slate-300">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex gap-3"><Check size={16} className="shrink-0 text-[#4d8dff]" />{f}</li>
+                    {p.features.map((f, fIdx) => (
+                      <motion.li
+                        key={f}
+                        initial={{ opacity: 0, x: -8 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.1 + idx * 0.08 + fIdx * 0.04, duration: 0.3 }}
+                        className="flex gap-3"
+                      >
+                        <Check size={16} className="shrink-0 text-[#4d8dff]" />
+                        {f}
+                      </motion.li>
                     ))}
                   </ul>
-                  {user ? (
-                    <Link to="/billing" className={p.popular ? PRIMARY : GHOST}>Manage in billing</Link>
-                  ) : (
-                    <Link to="/register" className={p.popular ? PRIMARY : GHOST}>{p.cta}</Link>
-                  )}
-                </div>
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                    {user ? (
+                      <Link to="/billing" className={`${p.popular ? PRIMARY : GHOST} w-full`}>Manage in billing</Link>
+                    ) : (
+                      <Link to="/register" className={`${p.popular ? PRIMARY : GHOST} w-full`}>{p.cta}</Link>
+                    )}
+                  </motion.div>
+                </motion.div>
               ))}
             </div>
           </section>
 
           <Flare>
             {user ? (
-              <Link to="/dashboard" className={PRIMARY}>Go to dashboard <ArrowRight size={15} /></Link>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="inline-block">
+                <Link to="/dashboard" className={PRIMARY}>Go to dashboard <ArrowRight size={15} /></Link>
+              </motion.div>
             ) : (
               <div className="flex flex-wrap gap-3">
-                <Link to="/register" className={PRIMARY}>Start your first audit <ArrowRight size={15} /></Link>
-                <Link to="/login" className={GHOST}>Sign in</Link>
+                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                  <Link to="/register" className={PRIMARY}>Start your first audit <ArrowRight size={15} /></Link>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                  <Link to="/login" className={GHOST}>Sign in</Link>
+                </motion.div>
               </div>
             )}
           </Flare>
         </main>
 
-        <footer className="border-t border-white/10 pt-8">
+        <footer ref={footerRef} className="border-t border-white/10 pt-8">
           <div className={`${WRAP} flex flex-col justify-between gap-4 text-sm text-[#8b93a3] sm:flex-row`}>
             <span>© 2026 FlowPilot. All rights reserved.</span>
             <div className="flex gap-5">
@@ -273,9 +506,13 @@ export default function Landing() {
               <Link to="/register" className="hover:text-white">Register</Link>
             </div>
           </div>
-          <div aria-hidden="true" className="mt-6 select-none bg-gradient-to-b from-white/20 to-transparent bg-clip-text text-center text-[19vw] font-semibold leading-[0.85] tracking-[-0.06em] text-transparent">
+          <motion.div
+            aria-hidden="true"
+            style={still ? undefined : { scale: wordmarkScale, opacity: wordmarkOpacity }}
+            className="mt-6 origin-bottom select-none bg-gradient-to-b from-white/20 to-transparent bg-clip-text text-center text-[19vw] font-semibold leading-[0.85] tracking-[-0.06em] text-transparent"
+          >
             FlowPilot
-          </div>
+          </motion.div>
         </footer>
       </div>
     </MotionConfig>
