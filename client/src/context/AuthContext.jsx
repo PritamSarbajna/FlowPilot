@@ -51,6 +51,14 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  const updateProfile = useCallback(async (details) => {
+    const response = await api.patch('/auth/profile', details);
+
+    setUser(response.data.data.user);
+
+    return response.data.data.user;
+  }, []);
+
   useEffect(() => {
     let active = true;
 
@@ -102,6 +110,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         refreshSession,
+        updateProfile,
       }}
     >
       {children}

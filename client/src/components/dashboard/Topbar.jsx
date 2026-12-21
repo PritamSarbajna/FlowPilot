@@ -18,7 +18,9 @@ export default function Topbar({ onMenuClick }) {
           ? 'Websites'
           : pathname === '/billing'
             ? 'Billing'
-            : 'Overview';
+            : pathname === '/settings'
+              ? 'Settings'
+              : 'Overview';
 
   return (
     <motion.header

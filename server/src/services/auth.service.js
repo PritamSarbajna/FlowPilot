@@ -347,3 +347,107 @@ export const resetPassword = async ({ token, password }) => {
     }
   );
 };
+
+// UPDATE PROFILE
+export const updateUserProfile = async (userId, { name }) => {
+  const user = await User.findById(userId);
+
+  if (!user || user.isDisabled) {
+    throw createError('Account unavailable', 404);
+  }
+
+  user.name = name.trim();
+  await user.save();
+
+  return publicUser(user);
+};
+
+// CHANGE PASSWORD
+export const changeUserPassword = async (
+  userId,
+  { currentPassword, newPassword, currentRefreshToken }
+) => {
+  const user = await User.findById(userId).select('+passwordHash');
+
+  if (!user || user.isDisabled) {
+    throw createError('Account unavailable', 404);
+  }
+
+  const validCurrent = await bcrypt.compare(
+    currentPassword,
+    user.passwordHash
+  );
+
+  if (!validCurrent) {
+    throw createError('Current password is incorrect', 400);
+  }
+
+  if (currentPassword === newPassword) {
+    throw createError(
+      'New password must be different from your current password',
+      400
+    );
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await user.save();
+
+  const currentHash = currentRefreshToken
+    ? hashToken(currentRefreshToken)
+    : null;
+
+  await RefreshToken.updateMany(
+    {
+      userId: user._id,
+      revokedAt: null,
+      ...(currentHash ? { tokenHash: { $ne: currentHash } } : {}),
+    },
+    {
+      $set: { revokedAt: new Date() },
+    }
+  );
+};
+
+// LIST ACTIVE SESSIONS
+export const listUserSessions = async (userId, currentRefreshToken) => {
+  const currentHash = currentRefreshToken
+    ? hashToken(currentRefreshToken)
+    : null;
+
+  const sessions = await RefreshToken.find({
+    userId,
+    revokedAt: null,
+    expiresAt: { $gt: new Date() },
+  })
+    .select('+tokenHash')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return sessions.map((session) => ({
+    id: session._id.toString(),
+    userAgent: session.userAgent || 'Browser session',
+    createdAt: session.createdAt,
+    expiresAt: session.expiresAt,
+    isCurrent: Boolean(currentHash && session.tokenHash === currentHash),
+  }));
+};
+
+// REVOKE OTHER ACTIVE SESSIONS
+export const revokeOtherSessions = async (userId, currentRefreshToken) => {
+  const currentHash = currentRefreshToken
+    ? hashToken(currentRefreshToken)
+    : null;
+
+  const result = await RefreshToken.updateMany(
+    {
+      userId,
+      revokedAt: null,
+      ...(currentHash ? { tokenHash: { $ne: currentHash } } : {}),
+    },
+    {
+      $set: { revokedAt: new Date() },
+    }
+  );
+
+  return result.modifiedCount || 0;
+};

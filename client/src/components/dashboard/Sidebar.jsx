@@ -28,7 +28,7 @@ const navigation = [
   {
     label: 'Preferences',
     items: [
-      { name: 'Settings', path: '/settings', icon: Settings, disabled: true },
+      { name: 'Settings', path: '/settings', icon: Settings },
     ],
   },
 ];

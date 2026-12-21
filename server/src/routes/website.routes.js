@@ -6,6 +6,7 @@ import {
   createWebsite,
   getWebsites,
   getWebsiteById,
+  updateWebsite,
   deleteWebsite,
 } from '../controllers/website.controller.js';
 
@@ -19,6 +20,7 @@ router.get('/:id', getWebsiteById);
 
 // Mutating requests also require origin verification.
 router.post('/', verifyOrigin, createWebsite);
+router.patch('/:id', verifyOrigin, updateWebsite);
 router.delete('/:id', verifyOrigin, deleteWebsite);
 
 export default router;

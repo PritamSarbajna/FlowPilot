@@ -11,6 +11,10 @@ import {
   me,
   forgotPasswordController,
   resetPasswordController,
+  updateProfileController,
+  changePasswordController,
+  getSessionsController,
+  revokeOtherSessionsController,
 } from '../controllers/auth.controller.js';
 
 import { authenticate } from '../middleware/authenticate.js';
@@ -56,6 +60,15 @@ const resetSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
+const profileSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required').max(128),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(128),
+});
+
 // Registration
 router.post(
   '/register',
@@ -91,6 +104,35 @@ router.post(
 
 // Current user
 router.get('/me', authenticate, me);
+
+// Profile update
+router.patch(
+  '/profile',
+  verifyOrigin,
+  authenticate,
+  validate(profileSchema),
+  updateProfileController
+);
+
+// Change password
+router.post(
+  '/change-password',
+  verifyOrigin,
+  authenticate,
+  authLimiter,
+  validate(changePasswordSchema),
+  changePasswordController
+);
+
+// Active sessions
+router.get('/sessions', authenticate, getSessionsController);
+
+router.post(
+  '/logout-other-sessions',
+  verifyOrigin,
+  authenticate,
+  revokeOtherSessionsController
+);
 
 // Forgot password
 router.post(

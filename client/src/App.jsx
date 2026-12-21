@@ -21,6 +21,7 @@ const Websites = lazy(() => import('./pages/Websites'));
 const Audits = lazy(() => import('./pages/Audits'));
 const AuditReport = lazy(() => import('./pages/AuditReport'));
 const Billing = lazy(() => import('./pages/Billing'));
+const Settings = lazy(() => import('./pages/Settings'));
 const Admin = lazy(() => import('./pages/Admin'));
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
                 <Route path="/audits" element={<Audits />} />
                 <Route path="/audits/:id" element={<AuditReport />} />
                 <Route path="/billing" element={<Billing />} />
+                <Route path="/settings" element={<Settings />} />
 
                 <Route element={<AdminRoute />}>
                   <Route path="/admin" element={<Admin />} />

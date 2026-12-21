@@ -121,6 +121,62 @@ export const getWebsiteById = async (req, res, next) => {
   }
 };
 
+// PATCH /api/websites/:id
+export const updateWebsite = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return sendError(res, 400, 'Invalid website ID');
+    }
+
+    const { name, isActive } = req.body;
+
+    if (name === undefined && isActive === undefined) {
+      return sendError(res, 400, 'No website settings provided');
+    }
+
+    if (name !== undefined && typeof name !== 'string') {
+      return sendError(res, 400, 'Website name must be a string');
+    }
+
+    if (isActive !== undefined && typeof isActive !== 'boolean') {
+      return sendError(res, 400, 'Monitoring status must be true or false');
+    }
+
+    const website = await Website.findOne({
+      _id: id,
+      userId: req.user.id,
+    });
+
+    if (!website) {
+      return sendError(res, 404, 'Website not found');
+    }
+
+    if (name !== undefined) {
+      const trimmedName = name.trim().slice(0, 100);
+      website.name = trimmedName || website.hostname;
+    }
+
+    if (isActive !== undefined) {
+      website.isActive = isActive;
+      if (isActive && !website.nextRunAt) {
+        website.nextRunAt = new Date();
+      }
+    }
+
+    await website.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Website settings updated',
+      website,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // DELETE /api/websites/:id
 export const deleteWebsite = async (req, res, next) => {
   try {

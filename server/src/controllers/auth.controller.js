@@ -6,6 +6,10 @@ import {
   logoutUser,
   forgotPassword,
   resetPassword,
+  updateUserProfile,
+  changeUserPassword,
+  listUserSessions,
+  revokeOtherSessions,
 } from '../services/auth.service.js';
 
 import {
@@ -129,6 +133,72 @@ export const resetPasswordController = async (
     res.status(200).json({
       success: true,
       message: 'Password reset successfully. Please log in again.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProfileController = async (req, res, next) => {
+  try {
+    const user = await updateUserProfile(req.user.id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully',
+      data: { user },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const changePasswordController = async (req, res, next) => {
+  try {
+    await changeUserPassword(req.user.id, {
+      ...req.body,
+      currentRefreshToken: req.cookies?.refreshToken,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Password updated successfully.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getSessionsController = async (req, res, next) => {
+  try {
+    const sessions = await listUserSessions(
+      req.user.id,
+      req.cookies?.refreshToken
+    );
+
+    res.status(200).json({
+      success: true,
+      data: { sessions },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const revokeOtherSessionsController = async (req, res, next) => {
+  try {
+    const revokedCount = await revokeOtherSessions(
+      req.user.id,
+      req.cookies?.refreshToken
+    );
+
+    res.status(200).json({
+      success: true,
+      message:
+        revokedCount > 0
+          ? `Signed out of ${revokedCount} other session${revokedCount === 1 ? '' : 's'}.`
+          : 'No other active sessions found.',
+      data: { revokedCount },
     });
   } catch (error) {
     next(error);
