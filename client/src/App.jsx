@@ -12,6 +12,7 @@ import AdminRoute from './components/AdminRoute';
 
 import DashboardLayout from './layouts/DashboardLayout';
 
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Overview from './pages/Overview';
@@ -26,6 +27,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
@@ -44,13 +46,8 @@ function App() {
           </Route>
 
           <Route
-            path="/"
-            element={<Navigate to="/dashboard" replace />}
-          />
-
-          <Route
             path="*"
-            element={<Navigate to="/dashboard" replace />}
+            element={<Navigate to="/" replace />}
           />
         </Routes>
       </AuthProvider>
