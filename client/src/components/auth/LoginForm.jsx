@@ -92,9 +92,12 @@ export default function LoginForm({
         >
           <div className="mb-2 flex justify-between">
             <label className="auth-label mb-0">Password</label>
-            <span className="text-xs text-[#7fabff]">
-              Password protected
-            </span>
+            <Link
+              to="/forgot-password"
+              className="text-xs text-[#7fabff] transition hover:text-[#ffc06a]"
+            >
+              Forgot password?
+            </Link>
           </div>
 
           <div className="auth-input-wrapper">

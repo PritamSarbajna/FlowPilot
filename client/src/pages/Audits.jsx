@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
@@ -10,6 +10,8 @@ import {
 
 import api from '../api/axios';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import TelemetrySplineChart from '../components/charts/TelemetrySplineChart';
+import ScoreDistributionChart from '../components/charts/ScoreDistributionChart';
 import { trackPointer } from '../utils/spotlight';
 import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
@@ -26,6 +28,7 @@ function formatDate(date) {
 }
 
 export default function Audits() {
+  const navigate = useNavigate();
   const [audits, setAudits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -145,13 +148,26 @@ export default function Audits() {
           ))}
         </div>
       ) : audits.length > 0 ? (
-        <motion.div
-          custom={3}
-          initial="hidden"
-          animate="visible"
-          variants={CARD_VARIANTS}
-          className="ws-card overflow-hidden rounded-xl"
-        >
+        <>
+          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <TelemetrySplineChart
+              audits={audits}
+              title="Score & Latency History"
+              subtitle="Scrub across historical runs or click a point to inspect"
+              compact
+              onPointClick={(auditId) => navigate(`/audits/${auditId}`)}
+            />
+
+            <ScoreDistributionChart audits={audits} />
+          </div>
+
+          <motion.div
+            custom={3}
+            initial="hidden"
+            animate="visible"
+            variants={CARD_VARIANTS}
+            className="ws-card overflow-hidden rounded-xl"
+          >
           {/* Mobile rows (< md) */}
           <div className="divide-y divide-white/[0.06] md:hidden">
             {audits.map((audit, idx) => (
@@ -286,6 +302,7 @@ export default function Audits() {
             </table>
           </div>
         </motion.div>
+        </>
       ) : (
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}

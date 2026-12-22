@@ -9,7 +9,7 @@ import {
 
 const MAX_REDIRECTS = 5;
 const REQUEST_TIMEOUT_MS = 15000;
-const MAX_HTML_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_HTML_RESPONSE_BYTES = 3 * 1024 * 1024;
 const MAX_RESOURCE_RESPONSE_BYTES = 256 * 1024;
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
@@ -217,6 +217,70 @@ export const safeFetchHtml = async (inputUrl) => {
   }
 
   throw new Error("Unable to fetch the website safely");
+};
+
+/**
+ * Verifies a public website is live and reachable over HTTP(S) before saving.
+ * Validates every redirect target and confirms a non-error HTML response.
+ */
+export const verifyLiveWebsite = async (inputUrl) => {
+  let currentUrl = inputUrl;
+
+  for (
+    let redirectCount = 0;
+    redirectCount <= MAX_REDIRECTS;
+    redirectCount += 1
+  ) {
+    let response;
+
+    try {
+      response = await requestPublicUrl({
+        inputUrl: currentUrl,
+        timeout: 10000,
+        maxResponseBytes: MAX_HTML_RESPONSE_BYTES,
+        accept: "text/html,application/xhtml+xml,*/*",
+      });
+    } catch (error) {
+      throw new Error(
+        `Could not reach the website (${error.message}). Make sure the domain exists and is online.`
+      );
+    }
+
+    if (REDIRECT_STATUSES.has(response.status)) {
+      if (!response.location) {
+        throw new Error(
+          "The website returned a redirect without a valid destination."
+        );
+      }
+
+      if (redirectCount === MAX_REDIRECTS) {
+        throw new Error("The website exceeded the maximum redirect limit.");
+      }
+
+      currentUrl = new URL(response.location, response.url).toString();
+      continue;
+    }
+
+    if (response.status < 200 || response.status >= 400) {
+      throw new Error(
+        `The website responded with HTTP ${response.status} during the live check.`
+      );
+    }
+
+    if (response.contentType && !isHtmlContentType(response.contentType)) {
+      throw new Error("The URL did not return an HTML webpage.");
+    }
+
+    const parsed = new URL(response.url);
+
+    return {
+      url: parsed.toString(),
+      hostname: parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase(),
+      status: response.status,
+    };
+  }
+
+  throw new Error("Unable to verify website reachability.");
 };
 
 

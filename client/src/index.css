@@ -346,3 +346,17 @@ button {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Isolate Razorpay Checkout from :root dark color-scheme so Chromium preserves iframe transparency */
+.razorpay-container,
+.razorpay-container *,
+.razorpay-checkout-frame,
+iframe[src*="razorpay"] {
+  color-scheme: light !important;
+}
+
+.razorpay-container > iframe,
+iframe.razorpay-checkout-frame,
+iframe[src*="razorpay"] {
+  background: transparent !important;
+}

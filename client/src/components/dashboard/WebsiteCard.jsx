@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
+  ArrowRight,
   ExternalLink,
   Trash2,
   Search,
@@ -9,6 +11,10 @@ import { trackPointer } from '../../utils/spotlight';
 import { CARD_VARIANTS, SPRING_SNAPPY } from '../../utils/motion';
 
 function getStatus(website) {
+  if (!website.isActive) {
+    return { label: 'Paused', dot: 'bg-[#ffc06a]', text: 'text-[#ffc06a]', pulse: false };
+  }
+
   if (website.lastAuditStatus === 'completed') {
     return { label: 'Completed', dot: 'bg-emerald-400', text: 'text-slate-200', pulse: false };
   }
@@ -39,6 +45,7 @@ export default function WebsiteCard({
   index = 0,
   onDelete,
   onRunAudit,
+  onToggleActive,
   auditing,
 }) {
   const status = getStatus(website);
@@ -57,16 +64,43 @@ export default function WebsiteCard({
     >
       <div>
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-medium text-white">
+          <Link to={`/websites/${website._id}`} className="group min-w-0 flex-1">
+            <h3 className="truncate text-sm font-medium text-white transition-colors group-hover:text-[#7fabff]">
               {website.name || website.hostname}
             </h3>
             <p className="mt-0.5 truncate font-mono text-xs text-[#7fabff]">
               {website.hostname}
             </p>
-          </div>
+          </Link>
 
           <div className="flex shrink-0 items-center gap-1">
+            {onToggleActive && (
+              <motion.button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(website.isActive)}
+                aria-label={`Toggle scheduled audits for ${website.hostname}`}
+                title={website.isActive ? 'Pause monitoring' : 'Resume monitoring'}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => onToggleActive(website)}
+                className={`mr-1 flex h-5 w-9 items-center rounded-full border p-0.5 transition-colors ${
+                  website.isActive
+                    ? 'border-[#4d8dff]/50 bg-[#2f7bff]/35'
+                    : 'border-white/15 bg-white/[0.06]'
+                }`}
+              >
+                <motion.span
+                  layout
+                  transition={SPRING_SNAPPY}
+                  className={`h-3.5 w-3.5 rounded-full ${
+                    website.isActive
+                      ? 'ml-auto bg-[#7fabff]'
+                      : 'mr-auto bg-[#8b93a3]'
+                  }`}
+                />
+              </motion.button>
+            )}
+
             <motion.a
               whileHover={{ scale: 1.15 }}
               whileTap={{ scale: 0.9 }}
@@ -132,25 +166,35 @@ export default function WebsiteCard({
         </dl>
       </div>
 
-      <div className="mt-4 border-t border-white/[0.07] pt-3.5">
+      <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-3.5">
+        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+          <Link
+            to={`/websites/${website._id}`}
+            className="ws-secondary flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium"
+          >
+            Details
+            <ArrowRight size={12} />
+          </Link>
+        </motion.div>
+
         <motion.button
           type="button"
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
           transition={SPRING_SNAPPY}
           onClick={() => onRunAudit(website)}
-          disabled={auditing || website.lastAuditStatus === 'running'}
+          disabled={auditing || website.lastAuditStatus === 'running' || !website.isActive}
           className="ws-primary flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium"
         >
           {auditing ? (
             <>
               <LoaderCircle size={13} className="animate-spin" />
-              Running audit...
+              Running...
             </>
           ) : (
             <>
               <Search size={12} />
-              Run SEO audit
+              Run audit
             </>
           )}
         </motion.button>

@@ -7,6 +7,7 @@ import Subscription from '../models/Subscription.js';
 import Payment from '../models/Payment.js';
 import WebhookEvent from '../models/WebhookEvent.js';
 import { getPlanConfig } from '../config/plans.js';
+import { reconcileUserWebsitesForPlan } from '../services/subscriptionDowngrade.service.js';
 
 const getRazorpayPlanId = (plan) => {
   if (plan === 'pro') {
@@ -533,6 +534,10 @@ if (
       );
 
       await subscription.save();
+      await reconcileUserWebsitesForPlan({
+        userId: subscription.userId,
+        plan: paidPlan,
+      });
 
             // Record recurring payments only when required payment data is valid.
       if (eventName === 'subscription.charged') {
@@ -636,6 +641,10 @@ else if (
       subscription.currentPeriodEnd = null;
 
       await subscription.save();
+      await reconcileUserWebsitesForPlan({
+        userId: subscription.userId,
+        plan: 'free',
+      });
     }
 
     // 10. Mark the event as successfully processed.

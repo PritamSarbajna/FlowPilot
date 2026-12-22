@@ -3,8 +3,7 @@ import mongoose from 'mongoose';
 
 import { Audit, Website } from '../models/index.js';
 import { executeWebsiteAudit } from '../services/auditExecution.service.js';
-import { Subscription } from '../models/index.js';
-import { generateAiSuggestions } from '../services/aiSuggestions.service.js';
+import { generateSuggestionsForAudit } from '../services/aiSuggestionGeneration.service.js';
 
 const sendError = (res, status, message) => {
   return res.status(status).json({
@@ -68,9 +67,20 @@ export const createAudit = async (req, res, next) => {
 // GET /api/audits
 export const getAudits = async (req, res, next) => {
   try {
-    const audits = await Audit.find({
+    const { websiteId } = req.query;
+    const filter = {
       userId: req.user.id,
-    })
+    };
+
+    if (websiteId !== undefined) {
+      if (!mongoose.isValidObjectId(websiteId)) {
+        return sendError(res, 400, 'A valid website ID is required');
+      }
+
+      filter.websiteId = websiteId;
+    }
+
+    const audits = await Audit.find(filter)
       .populate('websiteId', 'name url hostname')
       .sort({ createdAt: -1 });
 
@@ -115,35 +125,13 @@ export const getAuditById = async (req, res, next) => {
 
 // POST /api/audits/:id/ai-suggestions
 export const generateAuditSuggestions = async (req, res, next) => {
-  let auditId;
-  let lockUntil;
-
   try {
     const { id } = req.params;
-    auditId = id;
 
     if (!mongoose.isValidObjectId(id)) {
       return sendError(res, 400, 'A valid audit ID is required');
     }
 
-    // Verify the user's actual subscription from the database.
-    const subscription = await Subscription.findOne({
-      userId: req.user.id,
-      status: 'active',
-    });
-
-    if (
-      !subscription ||
-      !['pro', 'business'].includes(subscription.plan)
-    ) {
-      return sendError(
-        res,
-        403,
-        'AI suggestions are available on active Pro and Business plans only.'
-      );
-    }
-
-    // Verify audit ownership.
     const audit = await Audit.findOne({
       _id: id,
       userId: req.user.id,
@@ -161,12 +149,7 @@ export const generateAuditSuggestions = async (req, res, next) => {
       );
     }
 
-    // Return previously generated suggestions instead of
-    // spending Gemini quota again.
-    if (
-      audit.aiStatus === 'completed' &&
-      audit.aiSuggestions
-    ) {
+    if (audit.aiStatus === 'completed' && audit.aiSuggestions) {
       return res.status(200).json({
         success: true,
         message: 'AI suggestions already generated',
@@ -174,95 +157,24 @@ export const generateAuditSuggestions = async (req, res, next) => {
       });
     }
 
-    // Acquire an atomic generation lock.
-    const now = new Date();
-    lockUntil = new Date(now.getTime() + 5 * 60 * 1000);
+    const result = await generateSuggestionsForAudit({
+      auditId: audit._id,
+      userId: req.user.id,
+    });
 
-    const lockedAudit = await Audit.findOneAndUpdate(
-      {
-        _id: id,
-        userId: req.user.id,
-        status: 'completed',
-        $or: [
-          { aiGenerationLockUntil: null },
-          { aiGenerationLockUntil: { $exists: false } },
-          { aiGenerationLockUntil: { $lte: now } },
-        ],
-      },
-      {
-        $set: {
-          aiStatus: 'pending',
-          aiGenerationLockUntil: lockUntil,
-        },
-      },
-      {
-        new: true,
-      }
-    );
-
-    if (!lockedAudit) {
+    if (result.skipped) {
       return sendError(
         res,
         409,
-        'AI suggestions are already being generated. Please try again shortly.'
+        result.reason || 'AI suggestions are already being generated.'
       );
     }
 
-    try {
-      // Only the saved audit report is sent to Gemini.
-      const suggestions = await generateAiSuggestions(
-        lockedAudit.report
-      );
-
-      // Save only if this request still owns the lock.
-      const savedAudit = await Audit.findOneAndUpdate(
-        {
-          _id: id,
-          userId: req.user.id,
-          aiGenerationLockUntil: lockUntil,
-        },
-        {
-          $set: {
-            aiSuggestions: suggestions,
-            aiStatus: 'completed',
-            aiGenerationLockUntil: null,
-          },
-        },
-        {
-          new: true,
-        }
-      );
-
-      if (!savedAudit) {
-        return sendError(
-          res,
-          409,
-          'AI generation lock expired. Please try again.'
-        );
-      }
-
-      return res.status(200).json({
-        success: true,
-        message: 'AI suggestions generated successfully',
-        aiSuggestions: savedAudit.aiSuggestions,
-      });
-    } catch (error) {
-      await Audit.updateOne(
-        {
-          _id: id,
-          userId: req.user.id,
-          aiGenerationLockUntil: lockUntil,
-        },
-        {
-          $set: {
-            aiStatus: 'failed',
-            aiGenerationLockUntil: null,
-          },
-        }
-      );
-
-      throw error;
-    }
+    return res.status(200).json({
+      success: true,
+      message: 'AI suggestions generated successfully',
+      aiSuggestions: result.aiSuggestions,
+    });
   } catch (error) {
     next(error);
   }

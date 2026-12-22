@@ -9,12 +9,15 @@ import {
   AlertCircle,
   LoaderCircle,
   Trash2,
+  CheckCircle2,
+  Crown,
   X,
 } from "lucide-react";
 
 import api from "../api/axios";
 import WebsiteCard from "../components/dashboard/WebsiteCard";
 import AddWebsiteModal from "../components/dashboard/AddWebsiteModal";
+import UpgradePlanModal from "../components/billing/UpgradePlanModal";
 import { AnimatedNumber } from "../components/ui/MotionPrimitives";
 import { trackPointer } from "../utils/spotlight";
 import { CARD_VARIANTS, EASE_OUT, SPRING_SNAPPY } from "../utils/motion";
@@ -29,6 +32,10 @@ export default function Websites() {
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [submitLimitError, setSubmitLimitError] = useState(false);
+  const [subscription, setSubscription] = useState(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [upgradeNotice, setUpgradeNotice] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -45,9 +52,15 @@ export default function Websites() {
 
       setError("");
 
-      const response = await api.get("/websites");
+      const [websitesRes, subRes] = await Promise.all([
+        api.get("/websites"),
+        api.get("/subscriptions/me").catch(() => null),
+      ]);
 
-      setWebsites(response.data.websites || []);
+      setWebsites(websitesRes.data.websites || []);
+      if (subRes?.data?.data) {
+        setSubscription(subRes.data.data);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -67,6 +80,7 @@ export default function Websites() {
     try {
       setSubmitting(true);
       setSubmitError("");
+      setSubmitLimitError(false);
 
       await api.post("/websites", details);
 
@@ -78,6 +92,7 @@ export default function Websites() {
         err.response?.data?.message ||
           "Something went wrong while adding your website.",
       );
+      setSubmitLimitError(err.response?.status === 403);
     } finally {
       setSubmitting(false);
     }
@@ -116,6 +131,35 @@ export default function Websites() {
       loadWebsites(true);
     } finally {
       setAuditingWebsiteId(null);
+    }
+  };
+
+  const handleToggleActive = async (website) => {
+    const nextActive = !website.isActive;
+    const previousWebsites = websites;
+
+    setError('');
+    setWebsites((current) =>
+      current.map((item) =>
+        item._id === website._id ? { ...item, isActive: nextActive } : item
+      )
+    );
+
+    try {
+      const response = await api.patch(`/websites/${website._id}`, {
+        isActive: nextActive,
+      });
+
+      setWebsites((current) =>
+        current.map((item) =>
+          item._id === website._id ? response.data.website : item
+        )
+      );
+    } catch (err) {
+      setWebsites(previousWebsites);
+      setError(
+        err.response?.data?.message || 'Unable to update monitoring status.'
+      );
     }
   };
 
@@ -262,6 +306,30 @@ export default function Websites() {
         </motion.button>
       </motion.div>
 
+      {/* Upgrade confirmation */}
+      <AnimatePresence>
+        {upgradeNotice && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-3 text-xs text-emerald-300"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={14} className="shrink-0" />
+              <span>{upgradeNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUpgradeNotice("")}
+              className="text-[#8b93a3] transition hover:text-white"
+            >
+              Dismiss
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Error */}
       <AnimatePresence>
         {error && (
@@ -269,10 +337,23 @@ export default function Websites() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="flex items-center gap-2.5 overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-xs text-rose-300"
+            className="flex flex-wrap items-center gap-2.5 overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-4 py-3 text-xs text-rose-300"
           >
             <AlertCircle size={14} />
             <span className="flex-1">{error}</span>
+            {(subscription?.plan === "free" || /upgrade|limit/i.test(error)) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUpgradeNotice("");
+                  setUpgradeOpen(true);
+                }}
+                className="ws-primary inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium"
+              >
+                <Crown size={11} />
+                Upgrade plan
+              </button>
+            )}
             <button
               type="button"
               onClick={() => loadWebsites(true)}
@@ -309,6 +390,7 @@ export default function Websites() {
                 website={website}
                 onDelete={setDeleteTarget}
                 onRunAudit={handleRunAudit}
+                onToggleActive={handleToggleActive}
                 auditing={auditingWebsiteId === website._id}
               />
             ))}
@@ -355,11 +437,48 @@ export default function Websites() {
       <AddWebsiteModal
         open={modalOpen}
         onClose={() => {
-          if (!submitting) setModalOpen(false);
+          if (!submitting) {
+            setModalOpen(false);
+            setSubmitLimitError(false);
+          }
         }}
         onSubmit={handleAddWebsite}
         submitting={submitting}
         error={submitError}
+        onUpgrade={
+          submitLimitError
+            ? () => {
+                setModalOpen(false);
+                setSubmitError("");
+                setSubmitLimitError(false);
+                setUpgradeNotice("");
+                setUpgradeOpen(true);
+              }
+            : undefined
+        }
+      />
+
+      <UpgradePlanModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        currentPlan={subscription?.plan || "free"}
+        pendingPlan={subscription?.pendingPlan || null}
+        onVerified={(msg) => {
+          setUpgradeNotice(msg);
+          api.get("/subscriptions/me").then((res) => setSubscription(res.data.data)).catch(() => {});
+        }}
+        onActivated={(updatedSub) => {
+          setSubscription(updatedSub);
+          setError("");
+          setSubmitError("");
+          setSubmitLimitError(false);
+          setUpgradeNotice(`${updatedSub.planName} plan active. You can now add more websites.`);
+          loadWebsites(true);
+        }}
+        onDismissed={() => {
+          api.get("/subscriptions/me").then((res) => setSubscription(res.data.data)).catch(() => {});
+        }}
+        onFailed={(msg) => setError(msg)}
       />
 
       {/* Delete confirmation */}

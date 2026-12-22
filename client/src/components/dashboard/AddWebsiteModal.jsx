@@ -9,6 +9,7 @@ export default function AddWebsiteModal({
   onSubmit,
   submitting,
   error,
+  onUpgrade,
 }) {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
@@ -142,7 +143,16 @@ export default function AddWebsiteModal({
                     transition={{ duration: 0.26 }}
                     className="overflow-hidden rounded-lg border border-rose-500/25 bg-rose-500/[0.08] p-2.5 text-xs text-rose-300"
                   >
-                    {validationError || error}
+                    <p>{validationError || error}</p>
+                    {!validationError && onUpgrade && (
+                      <button
+                        type="button"
+                        onClick={onUpgrade}
+                        className="ws-primary mt-2 inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-medium"
+                      >
+                        Upgrade plan in-app
+                      </button>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>

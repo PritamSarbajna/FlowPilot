@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Globe, Plus, Activity } from 'lucide-react';
 
 import api from '../api/axios';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import TelemetrySplineChart from '../components/charts/TelemetrySplineChart';
+import PillarRadarChart from '../components/charts/PillarRadarChart';
 import { trackPointer } from '../utils/spotlight';
 import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
@@ -23,7 +25,17 @@ function formatSchedule(minutes) {
   return 'Daily';
 }
 
+const PILLAR_KEYS = [
+  'Metadata',
+  'Content',
+  'Indexability',
+  'Technical',
+  'Accessibility',
+  'Enhancements',
+];
+
 export default function Overview() {
+  const navigate = useNavigate();
   const [websites, setWebsites] = useState([]);
   const [websiteCount, setWebsiteCount] = useState(null);
   const [audits, setAudits] = useState([]);
@@ -65,6 +77,35 @@ export default function Overview() {
 
   const completedAudits = audits.filter((a) => a.status === 'completed');
   const latestCompleted = completedAudits.find((a) => typeof a.score === 'number') || null;
+
+  const { aggregatedCategories, pillarCount } = useMemo(() => {
+    const withCategories = completedAudits.filter(
+      (a) => a.report?.score?.categories
+    );
+
+    if (withCategories.length === 0) {
+      return { aggregatedCategories: null, pillarCount: 0 };
+    }
+
+    const result = {};
+
+    for (const key of PILLAR_KEYS) {
+      const vals = withCategories
+        .map((a) => a.report.score.categories[key]?.score)
+        .filter((v) => typeof v === 'number' && Number.isFinite(v));
+
+      if (vals.length > 0) {
+        result[key] = {
+          score: Math.round(vals.reduce((sum, v) => sum + v, 0) / vals.length),
+        };
+      }
+    }
+
+    return {
+      aggregatedCategories: Object.keys(result).length > 0 ? result : null,
+      pillarCount: withCategories.length,
+    };
+  }, [completedAudits]);
 
   return (
     <div className="space-y-5 p-4 sm:p-6">
@@ -166,6 +207,28 @@ export default function Overview() {
           </div>
         </motion.div>
       </div>
+
+      {/* Animated Telemetry Graphs */}
+      {auditsLoaded && (
+        <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+          <TelemetrySplineChart
+            audits={audits}
+            title="SEO Trajectory & Latency"
+            subtitle="Hover to inspect or click any audit node to open its full report"
+            onPointClick={(auditId) => navigate(`/audits/${auditId}`)}
+          />
+
+          <PillarRadarChart
+            categories={aggregatedCategories}
+            title="SEO Pillar Matrix"
+            subtitle={
+              pillarCount > 1
+                ? `Mean scores across ${pillarCount} completed audits`
+                : 'Category health from your latest completed audit'
+            }
+          />
+        </div>
+      )}
 
       {/* 2-column workspace panels */}
       <div className="grid gap-5 lg:grid-cols-2">

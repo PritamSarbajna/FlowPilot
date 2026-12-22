@@ -18,6 +18,7 @@ import {
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import DirectoryTelemetryChart from '../components/charts/DirectoryTelemetryChart';
 import { trackPointer } from '../utils/spotlight';
 import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
@@ -187,6 +188,9 @@ export default function Admin() {
           </motion.div>
         ))}
       </div>
+
+      {/* Directory Telemetry */}
+      <DirectoryTelemetryChart users={users} loading={loading} />
 
       {/* Search toolbar */}
       <motion.div

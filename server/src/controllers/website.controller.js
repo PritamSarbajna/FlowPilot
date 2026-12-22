@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Website, Subscription } from '../models/index.js';
 import { getPlanConfig } from '../config/plans.js';
 import { validatePublicUrl } from '../utils/urlSafety.js';
+import { verifyLiveWebsite } from '../services/safeFetch.service.js';
 
 const sendError = (res, status, message) => {
   return res.status(status).json({
@@ -22,12 +23,12 @@ export const createWebsite = async (req, res, next) => {
     let safeUrl;
 
     try {
-    safeUrl = await validatePublicUrl(url);
+      safeUrl = await validatePublicUrl(url);
     } catch (error) {
-    return sendError(res, 400, error.message);
+      return sendError(res, 400, error.message);
     }
 
-    const { hostname, url: normalizedUrl } = safeUrl;
+    const { url: normalizedUrl } = safeUrl;
 
     const subscription = await Subscription.findOne({
       userId: req.user.id,
@@ -55,11 +56,25 @@ export const createWebsite = async (req, res, next) => {
       );
     }
 
+    let liveWebsite;
+
+    try {
+      liveWebsite = await verifyLiveWebsite(normalizedUrl);
+    } catch (error) {
+      return sendError(res, 400, error.message);
+    }
+
+    const finalUrl = liveWebsite.url;
+    const finalHostname = liveWebsite.hostname;
+
     const website = await Website.create({
       userId: req.user.id,
-      name: typeof name === 'string' ? name.trim().slice(0, 100) : hostname,
-      url: normalizedUrl,
-      hostname,
+      name:
+        typeof name === 'string' && name.trim()
+          ? name.trim().slice(0, 100)
+          : finalHostname,
+      url: finalUrl,
+      hostname: finalHostname,
       scheduleMinutes: plan.scheduleMinutes,
     });
 
@@ -159,6 +174,37 @@ export const updateWebsite = async (req, res, next) => {
     }
 
     if (isActive !== undefined) {
+      if (isActive && !website.isActive) {
+        const subscription = await Subscription.findOne({
+          userId: req.user.id,
+        });
+
+        if (!subscription || subscription.status !== 'active') {
+          return sendError(
+            res,
+            403,
+            'An active subscription is required to enable website monitoring'
+          );
+        }
+
+        const plan = getPlanConfig(subscription.plan);
+        const activeCount = await Website.countDocuments({
+          userId: req.user.id,
+          isActive: true,
+          _id: { $ne: website._id },
+        });
+
+        if (activeCount >= plan.websiteLimit) {
+          return sendError(
+            res,
+            403,
+            `Your ${plan.name} plan allows ${plan.websiteLimit} active website(s). Pause another website or upgrade your plan first.`
+          );
+        }
+
+        website.scheduleMinutes = plan.scheduleMinutes;
+      }
+
       website.isActive = isActive;
       if (isActive && !website.nextRunAt) {
         website.nextRunAt = new Date();

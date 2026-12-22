@@ -10,50 +10,10 @@ import {
 } from "lucide-react";
 
 import api from "../api/axios";
+import { BILLING_PLANS } from "../utils/plans";
+import { startRazorpaySubscriptionCheckout } from "../utils/razorpayCheckout";
 import { trackPointer } from "../utils/spotlight";
 import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from "../utils/motion";
-
-const plans = [
-  {
-    id: "free",
-    name: "Free",
-    price: 0,
-    description: "Explore your SEO potential.",
-    features: [
-      "1 website",
-      "Daily SEO audits",
-      "Basic SEO reports",
-      "Standard processing priority",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: 499,
-    description: "For growing websites and teams.",
-    popular: true,
-    features: [
-      "Up to 10 websites",
-      "Hourly SEO audits",
-      "AI-powered suggestions",
-      "Advanced SEO insights",
-      "Priority processing",
-    ],
-  },
-  {
-    id: "business",
-    name: "Business",
-    price: 1499,
-    description: "Maximum power for serious growth.",
-    features: [
-      "Unlimited websites",
-      "Audits every 15 minutes",
-      "AI-powered suggestions",
-      "Advanced SEO insights",
-      "Higher processing priority",
-    ],
-  },
-];
 
 function formatDate(date) {
   if (!date) return "Not available";
@@ -64,22 +24,6 @@ function formatDate(date) {
     year: "numeric",
   });
 }
-
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-};
 
 export default function Billing() {
   const [subscription, setSubscription] = useState(null);
@@ -133,97 +77,28 @@ export default function Billing() {
       setCheckoutMessage("");
       setCheckoutPlan(plan.id);
 
-      const scriptLoaded = await loadRazorpayScript();
-
-      if (!scriptLoaded) {
-        throw new Error("Unable to load Razorpay Checkout. Please try again.");
-      }
-
-      const response = await api.post("/subscriptions", {
-        plan: plan.id,
+      await startRazorpaySubscriptionCheckout({
+        plan,
+        onVerified: async (message) => {
+          setCheckoutMessage(message);
+          setCheckoutPlan(null);
+          await loadSubscription();
+        },
+        onActivated: async (updatedSubscription) => {
+          setSubscription(updatedSubscription);
+          setCheckoutMessage(`${updatedSubscription.planName} plan is now active.`);
+          await loadPaymentHistory();
+        },
+        onDismissed: async () => {
+          setCheckoutPlan(null);
+          await loadSubscription();
+        },
+        onFailed: async (message) => {
+          setError(message);
+          setCheckoutPlan(null);
+          await loadSubscription();
+        },
       });
-
-      const data = response.data.data;
-      let paymentSucceeded = false;
-
-      const options = {
-        key: data.keyId,
-        subscription_id: data.subscriptionId,
-        name: "FlowPilot",
-        description: `${plan.name} monthly subscription`,
-        prefill: {
-          name: data.name,
-          email: data.email,
-        },
-        theme: {
-          color: "#2f7bff",
-        },
-
-        handler: async (paymentResponse) => {
-          paymentSucceeded = true;
-
-          try {
-            await api.post("/subscriptions/verify", {
-              razorpay_payment_id: paymentResponse.razorpay_payment_id,
-              razorpay_subscription_id:
-                paymentResponse.razorpay_subscription_id,
-              razorpay_signature: paymentResponse.razorpay_signature,
-            });
-
-            setCheckoutMessage(
-              "Payment verified. Your subscription will activate after Razorpay confirms it.",
-            );
-
-            await loadSubscription();
-          } catch (verificationError) {
-            console.error("Payment verification error:", verificationError);
-            setError(
-              "Payment was submitted, but verification could not be completed. Please contact support before retrying.",
-            );
-          } finally {
-            setCheckoutPlan(null);
-          }
-        },
-
-        modal: {
-          ondismiss: async () => {
-            if (!paymentSucceeded) {
-              try {
-                await api.post("/subscriptions/cancel-pending");
-              } catch (cancelError) {
-                console.error(
-                  "Pending checkout cancellation error:",
-                  cancelError,
-                );
-              }
-            }
-
-            setCheckoutPlan(null);
-            await loadSubscription();
-          },
-        },
-      };
-
-      const razorpay = new window.Razorpay(options);
-
-      razorpay.on("payment.failed", async (paymentError) => {
-        console.error("Razorpay payment failed:", paymentError);
-
-        setError(
-          "Payment failed. You can try again after the pending checkout is cancelled.",
-        );
-
-        try {
-          await api.post("/subscriptions/cancel-pending");
-        } catch (cancelError) {
-          console.error("Pending checkout cancellation error:", cancelError);
-        }
-
-        setCheckoutPlan(null);
-        await loadSubscription();
-      });
-
-      razorpay.open();
     } catch (checkoutError) {
       console.error("Checkout error:", checkoutError);
 
@@ -427,7 +302,7 @@ export default function Billing() {
 
           {/* Plans grid */}
           <div className="grid gap-4 lg:grid-cols-3">
-            {plans.map((plan, idx) => {
+            {BILLING_PLANS.map((plan, idx) => {
               const isCurrent = currentPlan === plan.id;
 
               return (
@@ -695,7 +570,7 @@ export default function Billing() {
               </p>
 
               <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs leading-5 text-[#8b93a3]">
-                Your websites, audit history, and reports will not be deleted. After the billing period ends, Free plan limits will apply.
+                Your websites, audit history, and reports will not be deleted. After downgrading to Free, your primary website continues running daily audits and any additional websites are automatically paused until you upgrade again.
               </div>
 
               <div className="mt-5 flex justify-end gap-2">

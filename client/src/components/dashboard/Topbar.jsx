@@ -12,10 +12,12 @@ export default function Topbar({ onMenuClick }) {
     ? 'User Management'
     : pathname.startsWith('/audits/')
       ? 'Audit Report'
-      : pathname === '/audits'
-        ? 'Audits'
-        : pathname === '/websites'
-          ? 'Websites'
+      : pathname.startsWith('/websites/')
+        ? 'Website Details'
+        : pathname === '/audits'
+          ? 'Audits'
+          : pathname === '/websites'
+            ? 'Websites'
           : pathname === '/billing'
             ? 'Billing'
             : pathname === '/settings'

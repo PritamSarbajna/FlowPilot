@@ -21,6 +21,7 @@ import {
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import UpgradePlanModal from '../components/billing/UpgradePlanModal';
 import { trackPointer } from '../utils/spotlight';
 import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
@@ -290,6 +291,8 @@ export default function Settings() {
 
   // Loaded data state
   const [subscription, setSubscription] = useState(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [upgradeNotice, setUpgradeNotice] = useState('');
   const [sessions, setSessions] = useState([]);
   const [websites, setWebsites] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -498,13 +501,30 @@ export default function Settings() {
             <span className="text-xl font-semibold tracking-tight text-white">
               {loading ? '—' : subscription?.planName || 'Free'}
             </span>
-            <Link
-              to="/billing"
-              className="inline-flex items-center gap-1 text-xs text-[#7fabff] hover:text-white"
-            >
-              <CreditCard size={12} /> Manage
-            </Link>
+            <div className="flex items-center gap-2.5">
+              {!loading && subscription?.plan === 'free' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUpgradeNotice('');
+                    setUpgradeOpen(true);
+                  }}
+                  className="ws-primary inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] font-medium"
+                >
+                  Upgrade
+                </button>
+              )}
+              <Link
+                to="/billing"
+                className="inline-flex items-center gap-1 text-xs text-[#7fabff] hover:text-white"
+              >
+                <CreditCard size={12} /> Manage
+              </Link>
+            </div>
           </div>
+          {upgradeNotice && (
+            <p className="mt-2 text-[11px] text-emerald-300">{upgradeNotice}</p>
+          )}
         </motion.div>
 
         <motion.div
@@ -949,6 +969,24 @@ export default function Settings() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <UpgradePlanModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        currentPlan={subscription?.plan || 'free'}
+        pendingPlan={subscription?.pendingPlan || null}
+        onVerified={(msg) => {
+          setUpgradeNotice(msg);
+          api.get('/subscriptions/me').then((res) => setSubscription(res.data.data)).catch(() => {});
+        }}
+        onActivated={(updatedSub) => {
+          setSubscription(updatedSub);
+          setUpgradeNotice(`${updatedSub.planName} plan active.`);
+        }}
+        onDismissed={() => {
+          api.get('/subscriptions/me').then((res) => setSubscription(res.data.data)).catch(() => {});
+        }}
+      />
     </div>
   );
 }

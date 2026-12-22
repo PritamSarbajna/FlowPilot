@@ -9,11 +9,20 @@ import {
   Info,
   Globe,
   RefreshCw,
+  Sparkles,
+  Crown,
+  Zap,
+  Target,
+  ListChecks,
+  ChevronRight,
 } from 'lucide-react';
 
 import api from '../api/axios';
 import { ScoreRing } from '../components/ui/ScoreRing';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
+import PillarRadarChart from '../components/charts/PillarRadarChart';
+import FindingsBreakdownChart from '../components/charts/FindingsBreakdownChart';
+import UpgradePlanModal from '../components/billing/UpgradePlanModal';
 import { trackPointer } from '../utils/spotlight';
 import { CARD_VARIANTS, EASE_OUT, ROW_VARIANTS, SPRING_SNAPPY } from '../utils/motion';
 
@@ -250,9 +259,20 @@ function ResourceResultsPanel({ title, data, resourceKind }) {
 export default function AuditReport() {
   const { id } = useParams();
 
-  const [audit, setAudit] = useState(null);
+    const [audit, setAudit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [aiSuggestions, setAiSuggestions] = useState(null);
+const [aiStatus, setAiStatus] = useState('not_required');
+const [aiLoading, setAiLoading] = useState(false);
+const [aiError, setAiError] = useState('');
+
+const [subscription, setSubscription] = useState(null);
+const [subscriptionLoading, setSubscriptionLoading] = useState(true);
+const [upgradeOpen, setUpgradeOpen] = useState(false);
+const [checkoutNotice, setCheckoutNotice] = useState('');
+  
 
   const loadAudit = async () => {
     try {
@@ -262,6 +282,8 @@ export default function AuditReport() {
       const response = await api.get(`/audits/${id}`);
 
       setAudit(response.data.audit);
+setAiSuggestions(response.data.audit.aiSuggestions || null);
+setAiStatus(response.data.audit.aiStatus || 'not_required');
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -272,9 +294,100 @@ export default function AuditReport() {
     }
   };
 
+  const generateAiRecommendations = async () => {
+    try {
+      setAiLoading(true);
+      setAiError('');
+
+      const response = await api.post(`/audits/${id}/ai-suggestions`);
+
+      setAiSuggestions(response.data.aiSuggestions);
+setAiStatus('completed');
+    } catch (err) {
+      setAiError(
+        err.response?.data?.message ||
+        'Unable to generate AI recommendations. Please try again.'
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   useEffect(() => {
-    loadAudit();
-  }, [id]);
+  loadAudit();
+
+  const loadSubscription = async () => {
+    try {
+      const response = await api.get('/subscriptions/me');
+      setSubscription(response.data.data);
+    } catch (err) {
+      console.error('Subscription loading error:', err);
+    } finally {
+      setSubscriptionLoading(false);
+    }
+  };
+
+  loadSubscription();
+}, [id]);
+
+const hasAiSuggestions = Boolean(aiSuggestions);
+
+// Automatically refresh AI recommendations while generation is in progress.
+useEffect(() => {
+  if (
+    !subscription?.aiSuggestions ||
+    audit?.status !== 'completed' ||
+    hasAiSuggestions
+  ) {
+    return;
+  }
+
+  let attempts = 0;
+  let stopped = false;
+
+  const pollForSuggestions = async () => {
+    if (stopped) return;
+
+    attempts += 1;
+
+    try {
+      const response = await api.get(`/audits/${id}`);
+      const updatedAudit = response.data.audit;
+
+      setAudit(updatedAudit);
+      setAiStatus(updatedAudit.aiStatus || 'not_required');
+
+      if (updatedAudit.aiSuggestions) {
+        setAiSuggestions(updatedAudit.aiSuggestions);
+        stopped = true;
+        clearInterval(timer);
+        return;
+      }
+
+      if (updatedAudit.aiStatus === 'failed') {
+        setAiError(
+          'Automatic AI generation failed. You can try generating recommendations manually.'
+        );
+        stopped = true;
+        clearInterval(timer);
+      }
+    } catch (err) {
+      console.error('AI recommendation polling failed:', err);
+    }
+
+    if (attempts >= 40) {
+      stopped = true;
+      clearInterval(timer);
+    }
+  };
+
+  const timer = setInterval(pollForSuggestions, 3000);
+
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+  };
+}, [id, subscription?.aiSuggestions, audit?.status, hasAiSuggestions]);
 
   if (loading) {
     return (
@@ -482,6 +595,418 @@ export default function AuditReport() {
               </div>
             </div>
           </motion.div>
+
+          {/* Interactive Pillar Radar & Findings Matrix */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <PillarRadarChart
+              categories={categoryScores}
+              title="SEO Pillar Profile"
+              subtitle="Hover or click any vertex to inspect its score breakdown"
+            />
+
+            <FindingsBreakdownChart
+              critical={critical}
+              warnings={warnings}
+              information={information}
+              images={images}
+              links={links}
+            />
+          </div>
+
+          {/* AI Recommendations */}
+<motion.section
+  variants={CARD_VARIANTS}
+  initial="hidden"
+  animate="visible"
+  className="relative mb-8 overflow-hidden rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.08] via-slate-900 to-indigo-500/[0.06] p-5 sm:p-7"
+>
+  <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+  <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl" />
+
+  <div className="relative">
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex items-start gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300">
+          <Sparkles size={23} />
+        </div>
+
+        <div>
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold text-white sm:text-xl">
+              AI Growth Advisor
+            </h2>
+            <span className="rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+              Powered by AI
+            </span>
+          </div>
+
+          <p className="max-w-xl text-sm leading-relaxed text-slate-400">
+            Turn your audit findings into an actionable SEO improvement
+            strategy, prioritized by impact and implementation effort.
+          </p>
+        </div>
+      </div>
+
+      {subscriptionLoading ? (
+        <div className="h-9 w-28 animate-pulse rounded-lg bg-white/5" />
+      ) : subscription?.aiSuggestions ? (
+        <span className="inline-flex w-fit items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs font-medium text-emerald-300">
+          <Crown size={14} />
+          {subscription.planName || subscription.plan} access
+        </span>
+      ) : null}
+    </div>
+
+    <div className="relative mt-6">
+      {subscriptionLoading ? (
+        <div className="animate-pulse space-y-3">
+          <div className="h-4 w-3/4 rounded bg-white/5" />
+          <div className="h-4 w-1/2 rounded bg-white/5" />
+          <div className="h-12 w-full rounded-xl bg-white/5" />
+        </div>
+      ) : !subscription ? (
+        <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
+          <div className="flex items-center gap-2 text-sm font-medium text-amber-300">
+            <AlertCircle size={17} />
+            Unable to verify your subscription
+          </div>
+          <p className="mt-2 text-sm text-slate-400">
+            Please reload the page to check your plan and AI access.
+          </p>
+        </div>
+      ) : !subscription.aiSuggestions ? (
+        
+        <div className="rounded-xl border border-violet-400/15 bg-slate-950/40 p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="font-semibold text-white">
+                Unlock your personalized SEO strategy
+              </h3>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-400">
+                Get AI-powered explanations, prioritized fixes, implementation
+                steps and estimated SEO impact based on this audit.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAiError('');
+                setCheckoutNotice('');
+                setUpgradeOpen(true);
+              }}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 transition hover:scale-[1.02] hover:from-violet-500 hover:to-indigo-500"
+            >
+              <Crown size={16} />
+              Upgrade plan
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          {checkoutNotice && (
+            <div className="mt-4 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.08] px-3.5 py-2.5 text-xs text-emerald-300">
+              {checkoutNotice}
+            </div>
+          )}
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                icon: Target,
+                title: 'Prioritized fixes',
+                description: 'Know what to fix first.',
+              },
+              {
+                icon: ListChecks,
+                title: 'Actionable steps',
+                description: 'Follow clear implementation guidance.',
+              },
+              {
+                icon: Zap,
+                title: 'Impact estimates',
+                description: 'Understand potential improvements.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-xl border border-white/5 bg-white/[0.025] p-3"
+                >
+                  <Icon size={18} className="mb-2 text-violet-300" />
+                  <p className="text-sm font-medium text-slate-200">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        ) : aiStatus === 'pending' ? (
+  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <div className="flex items-center gap-3">
+      <div className="rounded-xl bg-violet-500/10 p-3">
+        <RefreshCw className="h-5 w-5 animate-spin text-violet-400" />
+      </div>
+
+      <div>
+        <p className="font-semibold text-white">
+          Preparing your AI recommendations...
+        </p>
+        <p className="mt-1 text-sm text-slate-400">
+          Your audit is complete. We're turning its findings into
+          prioritized actions.
+        </p>
+      </div>
+    </div>
+
+    <div className="mt-5 space-y-3">
+      <div className="h-3 w-full animate-pulse rounded-full bg-white/10" />
+      <div className="h-3 w-4/5 animate-pulse rounded-full bg-white/10" />
+      <div className="h-3 w-3/5 animate-pulse rounded-full bg-white/10" />
+    </div>
+  </div>
+      ) : aiLoading ? (
+        <div className="rounded-xl border border-violet-400/15 bg-slate-950/40 p-5">
+          <div className="flex items-center gap-3">
+            <RefreshCw size={19} className="animate-spin text-violet-300" />
+            <div>
+              <p className="text-sm font-semibold text-white">
+                Analyzing your SEO report...
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Preparing prioritized recommendations from your audit data.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            <div className="h-3 w-full animate-pulse rounded bg-white/5" />
+            <div className="h-3 w-5/6 animate-pulse rounded bg-white/5" />
+            <div className="h-3 w-2/3 animate-pulse rounded bg-white/5" />
+          </div>
+        </div>
+      ) : aiSuggestions ? (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-violet-400/15 bg-slate-950/40 p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <Sparkles size={17} className="text-violet-300" />
+              <h3 className="text-sm font-semibold text-white">
+                AI audit summary
+              </h3>
+            </div>
+
+            <p className="text-sm leading-7 text-slate-300">
+              {aiSuggestions.summary || 'Your AI recommendations are ready.'}
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+              <span>
+                {Array.isArray(aiSuggestions.suggestions)
+                  ? aiSuggestions.suggestions.length
+                  : 0}{' '}
+                recommendations
+              </span>
+
+              {aiSuggestions.generatedAt && (
+                <span>
+                  Generated{' '}
+                  {new Date(aiSuggestions.generatedAt).toLocaleDateString()}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {Array.isArray(aiSuggestions.suggestions) &&
+            aiSuggestions.suggestions.map((suggestion, index) => {
+              const priority = String(
+                suggestion.priority || 'medium'
+              ).toLowerCase();
+
+              const priorityStyles = {
+                critical:
+                  'border-red-400/20 bg-red-400/10 text-red-300',
+                high:
+                  'border-orange-400/20 bg-orange-400/10 text-orange-300',
+                medium:
+                  'border-amber-400/20 bg-amber-400/10 text-amber-300',
+                low:
+                  'border-sky-400/20 bg-sky-400/10 text-sky-300',
+              };
+
+              const difficulty = String(
+                suggestion.difficulty || 'moderate'
+              ).toLowerCase();
+
+              return (
+                <motion.article
+                  key={suggestion.id || `${suggestion.title}-${index}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index * 0.07, 0.5) }}
+                  className="rounded-xl border border-white/[0.07] bg-slate-950/40 p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                        priorityStyles[priority] || priorityStyles.medium
+                      }`}
+                    >
+                      {priority} priority
+                    </span>
+
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-medium capitalize text-slate-400">
+                      {difficulty} difficulty
+                    </span>
+
+                    {suggestion.category && (
+                      <span className="rounded-full border border-violet-400/15 bg-violet-400/5 px-2.5 py-1 text-[10px] font-medium capitalize text-violet-300">
+                        {suggestion.category}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-3 text-base font-semibold text-white">
+                    {suggestion.title || 'SEO improvement'}
+                  </h3>
+
+                  {suggestion.evidence && (
+                    <div className="mt-3 rounded-lg border-l-2 border-violet-400 bg-violet-400/5 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                        Audit evidence
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                        {suggestion.evidence}
+                      </p>
+                    </div>
+                  )}
+
+                  {suggestion.explanation && (
+                    <p className="mt-3 text-sm leading-6 text-slate-400">
+                      {suggestion.explanation}
+                    </p>
+                  )}
+
+                  {suggestion.recommendation && (
+                    <div className="mt-4">
+                      <p className="text-xs font-semibold text-emerald-300">
+                        Recommended action
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-slate-300">
+                        {suggestion.recommendation}
+                      </p>
+                    </div>
+                  )}
+
+                  {Array.isArray(suggestion.implementationSteps) &&
+                    suggestion.implementationSteps.length > 0 && (
+                      <div className="mt-4">
+                        <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-200">
+                          <ListChecks size={15} className="text-violet-300" />
+                          Implementation steps
+                        </p>
+
+                        <ol className="space-y-2">
+                          {suggestion.implementationSteps.map((step, stepIndex) => (
+                            <li
+                              key={`${index}-${stepIndex}`}
+                              className="flex gap-3 text-sm leading-relaxed text-slate-400"
+                            >
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-500/10 text-[10px] font-semibold text-violet-300">
+                                {stepIndex + 1}
+                              </span>
+                              <span>{step}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+
+                  {suggestion.estimatedImpact && (
+                    <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-400/10 bg-emerald-400/5 p-3">
+                      <Zap size={16} className="mt-0.5 shrink-0 text-emerald-300" />
+                      <div>
+                        <p className="text-xs font-semibold text-emerald-300">
+                          Estimated impact
+                        </p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                          {suggestion.estimatedImpact}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {suggestion.beforeAfter && (
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-lg border border-red-400/10 bg-red-400/5 p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-red-300">
+                          Before
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                          {suggestion.beforeAfter.before || 'Current implementation'}
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg border border-emerald-400/10 bg-emerald-400/5 p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                          After
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                          {suggestion.beforeAfter.after || 'Recommended implementation'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </motion.article>
+              );
+            })}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-violet-400/15 bg-slate-950/40 p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="font-semibold text-white">
+                Your SEO action plan is ready to generate
+              </h3>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-400">
+                Generate recommendations using the findings from this audit.
+                Get clear explanations, practical fixes and estimated impact.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={generateAiRecommendations}
+              disabled={aiLoading}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 transition hover:scale-[1.02] hover:from-violet-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Sparkles size={16} />
+              Generate recommendations
+            </button>
+          </div>
+
+          {aiError && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-300">
+              <AlertCircle size={17} className="mt-0.5 shrink-0" />
+              <span>{aiError}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+
+    {aiError && aiSuggestions && (
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-300">
+        <AlertCircle size={17} className="mt-0.5 shrink-0" />
+        <span>{aiError}</span>
+      </div>
+    )}
+  </div>
+</motion.section>
 
           {/* Page overview & Open Graph */}
           <div className="grid gap-5 lg:grid-cols-2">
@@ -726,6 +1251,25 @@ export default function AuditReport() {
           </div>
         </>
       )}
+
+      <UpgradePlanModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        currentPlan={subscription?.plan || 'free'}
+        pendingPlan={subscription?.pendingPlan || null}
+        onVerified={(msg) => {
+          setCheckoutNotice(msg);
+          api.get('/subscriptions/me').then((res) => setSubscription(res.data.data)).catch(() => {});
+        }}
+        onActivated={(updatedSub) => {
+          setSubscription(updatedSub);
+          setCheckoutNotice(`${updatedSub.planName} plan active. You can now generate AI recommendations.`);
+        }}
+        onDismissed={() => {
+          api.get('/subscriptions/me').then((res) => setSubscription(res.data.data)).catch(() => {});
+        }}
+        onFailed={(msg) => setAiError(msg)}
+      />
     </div>
   );
 }

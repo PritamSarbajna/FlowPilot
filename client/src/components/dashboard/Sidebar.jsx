@@ -5,7 +5,6 @@ import {
   Globe,
   LayoutDashboard,
   Settings,
-  FileBarChart,
   X,
   ShieldCheck,
   CreditCard,
@@ -22,7 +21,6 @@ const navigation = [
       { name: 'Websites', path: '/websites', icon: Globe },
       { name: 'Audits', path: '/audits', icon: Activity },
       { name: 'Billing', path: '/billing', icon: CreditCard },
-      { name: 'Reports', path: '/reports', icon: FileBarChart, disabled: true },
     ],
   },
   {

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Audit, Website } from "../models/index.js";
 import { AUDIT_RETRY_CONFIG, getRetryDelay } from "../config/retry.js";
 import { crawlWebsite } from "./websiteCrawler.service.js";
+import { generateSuggestionsForAudit } from './aiSuggestionGeneration.service.js';
 
 const AUDIT_LOCK_DURATION_MS = 5 * 60 * 1000;
 
@@ -263,8 +264,22 @@ export const executeWebsiteAudit = async ({ websiteId, userId }) => {
 
     lockAcquired = false;
 
-    return {
-      success: true,
+// Automatically generate AI recommendations for eligible subscribers.
+// AI failure must never turn a successful SEO audit into a failed audit.
+// Start AI generation in the background.
+// Do not delay the completed audit response.
+void generateSuggestionsForAudit({
+  auditId: audit._id,
+  userId,
+}).catch((aiError) => {
+  console.error(
+    `[AI Suggestions] Automatic generation failed for audit ${audit._id}:`,
+    aiError.message,
+  );
+});
+
+return {
+  success: true,
       audit: {
         id: audit._id,
         websiteId: audit.websiteId,
