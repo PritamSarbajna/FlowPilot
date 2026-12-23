@@ -27,7 +27,7 @@ FlowPilot is a full-stack SaaS web-monitoring and SEO auditing platform. Users s
 | **Pro** | 10 | Hourly (`60` min) | Enabled | Standard (`1`) |
 | **Business** | Unlimited | Every 15 min (`15` min) | Enabled | Priority (`2`) |
 
-Plan limits and schedules are enforced server-side in [`server/src/config/plans.js`](server/src/config/plans.js), [`server/src/controllers/website.controller.js`](server/src/controllers/website.controller.js), [`server/src/services/aiSuggestionGeneration.service.js`](server/src/services/aiSuggestionGeneration.service.js), and [`server/src/services/auditScheduler.service.js`](server/src/services/auditScheduler.service.js).
+Plan limits and audit schedules are enforced on the server to ensure consistent access and usage policies.
 
 ---
 
