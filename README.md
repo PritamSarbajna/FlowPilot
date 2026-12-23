@@ -163,8 +163,8 @@ npm --prefix client run build
 
 ## Reviewer Test Credentials & Live URLs
 
-- **Live Frontend:** _Update with deployed Vercel URL before submission_
-- **Live Backend API:** _Update with deployed Railway URL before submission_
-- **Test User Account:** _Add verified test account email/password before submission_
-- **Admin Test Account:** _Add verified admin account email/password before submission_
+- **Live Frontend:** [https://flow-pilot-sandy.vercel.app/](https://flow-pilot-sandy.vercel.app/)
+- **Test User Account:** `pritam@test.com` / `pritam@test.com`
 - **Gateway Test Details:** Use Razorpay Test Mode UPI (`success@razorpay`) or Razorpay standard test cards
+- **GitHub Repository:** [https://github.com/PritamSarbajna/FlowPilot](https://github.com/PritamSarbajna/FlowPilot)
+- **Screen Recording and Materials:** [Google Drive Folder](https://drive.google.com/drive/folders/18-VN_ruGhH74qyAS6nDIZ1Oqga3CQjJi?usp=sharing)
