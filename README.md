@@ -1,6 +1,22 @@
-# FlowPilot
+<div align="center">
 
-FlowPilot is a full-stack SaaS web-monitoring and SEO auditing platform. Users sign up, choose a subscription tier (Free, Pro, or Business via Razorpay test mode), add real public websites, and let a scheduled background job crawl pages, score technical/SEO health, and generate AI-powered improvement suggestions.
+# FlowPilot: AI-Powered SEO Monitor
+
+Automated website monitoring, technical SEO audits, and AI-powered improvement recommendations.
+
+[![Live Website](https://img.shields.io/badge/Live%20Website-Visit%20FlowPilot-7C3AED?style=for-the-badge&logo=vercel&logoColor=white)](https://flow-pilot-sandy.vercel.app/)
+
+![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Razorpay](https://img.shields.io/badge/Razorpay-0C2451?style=for-the-badge&logo=razorpay&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+</div>
 
 ---
 
@@ -15,7 +31,7 @@ FlowPilot is a full-stack SaaS web-monitoring and SEO auditing platform. Users s
 | Background Jobs | `node-cron` scheduler with priority sorting, lease locks, and retry backoff |
 | Website Audit | `axios`, `cheerio`, `robots-parser`, `ipaddr.js` (SSRF-safe fetcher) |
 | AI Advisor | Google Gemini (`@google/genai`, default `gemini-3.5-flash-lite`) |
-| CI | GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) |
+| CI | GitHub Actions |
 
 ---
 
@@ -37,7 +53,7 @@ Plan limits and audit schedules are enforced on the server to ensure consistent 
 
 - **Node.js 20.19+ / 22+ / 24+** and **npm**
 - **MongoDB** (local `mongodb://127.0.0.1:27017/flowpilot` or free MongoDB Atlas M0 URI)
-- **Razorpay Test Keys** (required by [`server/src/config/razorpay.js`](server/src/config/razorpay.js) at server startup)
+- **Razorpay Test Keys** (required by the server at startup)
 - **Google Gemini API Key** (free tier; required when testing AI suggestions on Pro/Business plans)
 
 ### 1. Clone and install dependencies
