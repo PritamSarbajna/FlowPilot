@@ -13,21 +13,15 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { connectDatabase } from './config/database.js';
+import { isAllowedOrigin } from './config/cors.js';
 
 const app = express();
 
 app.use(helmet());
 
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  ...(process.env.CLIENT_URLS || '')
-    .split(',')
-    .map((origin) => origin.trim()),
-].filter(Boolean);
-
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
 
