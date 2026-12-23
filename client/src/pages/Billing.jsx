@@ -67,8 +67,39 @@ export default function Billing() {
   };
 
   useEffect(() => {
-    loadSubscription();
-    loadPaymentHistory();
+    let active = true;
+
+    const init = async () => {
+      const [subRes, paymentsRes] = await Promise.allSettled([
+        api.get("/subscriptions/me"),
+        api.get("/subscriptions/payments"),
+      ]);
+
+      if (!active) return;
+
+      if (subRes.status === "fulfilled") {
+        setSubscription(subRes.value.data.data);
+        setError("");
+      } else {
+        setError("Unable to load your subscription information.");
+      }
+      setLoading(false);
+
+      if (paymentsRes.status === "fulfilled") {
+        setPayments(paymentsRes.value.data.data || []);
+        setPaymentsError("");
+      } else {
+        console.error("Payment history error:", paymentsRes.reason);
+        setPaymentsError("Unable to load payment history.");
+      }
+      setPaymentsLoading(false);
+    };
+
+    init();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const startCheckout = async (plan) => {

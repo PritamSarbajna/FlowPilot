@@ -9,7 +9,7 @@ import {
 } from 'motion/react';
 import { Activity, ArrowRight, Check, LogOut, Menu, X } from 'lucide-react';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import AuditPreviewWidget from '../components/landing/AuditPreviewWidget';
 import { AuditTabs, Flare, FX_CSS, Horizon, VisualCards } from '../components/landing/Effects.jsx';
 import { ScrollProgressBar } from '../components/ui/MotionPrimitives';

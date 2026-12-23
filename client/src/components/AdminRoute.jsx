@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { OrbitalSpinner } from './ui/CosmicUI';
 
 export default function AdminRoute() {

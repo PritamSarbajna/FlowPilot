@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
 import DirectoryTelemetryChart from '../components/charts/DirectoryTelemetryChart';
 import { trackPointer } from '../utils/spotlight';

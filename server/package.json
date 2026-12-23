@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests",
+    "lint": "node -e \"import('node:fs').then(async ({readdirSync})=>{const {execFileSync}=await import('node:child_process');const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):e.name.endsWith('.js')?[d+'/'+e.name]:[]);for(const f of [...walk('src'),...walk('tests')])execFileSync(process.execPath,['--check',f],{stdio:'inherit'});})\"",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js"
   },

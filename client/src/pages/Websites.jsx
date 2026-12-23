@@ -73,8 +73,41 @@ export default function Websites() {
   }, []);
 
   useEffect(() => {
-    loadWebsites();
-  }, [loadWebsites]);
+    let active = true;
+
+    const init = async () => {
+      try {
+        const [websitesRes, subRes] = await Promise.all([
+          api.get("/websites"),
+          api.get("/subscriptions/me").catch(() => null),
+        ]);
+
+        if (!active) return;
+
+        setWebsites(websitesRes.data.websites || []);
+        setError("");
+        if (subRes?.data?.data) {
+          setSubscription(subRes.data.data);
+        }
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err.response?.data?.message ||
+            "Unable to load websites. Please try again.",
+        );
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    init();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAddWebsite = async (details) => {
     try {

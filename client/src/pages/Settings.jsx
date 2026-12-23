@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { AnimatedNumber } from '../components/ui/MotionPrimitives';
 import UpgradePlanModal from '../components/billing/UpgradePlanModal';
 import { trackPointer } from '../utils/spotlight';

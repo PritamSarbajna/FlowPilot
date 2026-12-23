@@ -54,7 +54,30 @@ export default function Audits() {
   };
 
   useEffect(() => {
-    loadAudits();
+    let active = true;
+
+    api.get('/audits?page=1&limit=50')
+      .then((response) => {
+        if (!active) return;
+        setAudits(response.data.audits || []);
+        setError('');
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err.response?.data?.message ||
+          'Unable to load audit history.'
+        );
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const completedCount = audits.filter((audit) => audit.status === 'completed').length;

@@ -40,6 +40,7 @@ export const createRefreshToken = (user, familyId) => {
       expiresIn: REFRESH_EXPIRES_IN,
       issuer: 'flowpilot',
       audience: 'flowpilot-client',
+      jwtid: crypto.randomUUID(),
     }
   );
 };

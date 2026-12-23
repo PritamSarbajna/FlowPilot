@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { Activity, LogOut } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { EASE_OUT, SPRING_SNAPPY } from '../utils/motion';
 
 export default function Dashboard() {

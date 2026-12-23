@@ -10,7 +10,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { EASE_OUT, SPRING_BOUNCY, SPRING_SNAPPY } from '../../utils/motion';
 
 const navigation = [

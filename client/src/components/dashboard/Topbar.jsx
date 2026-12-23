@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { LogOut, Menu } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { EASE_OUT, SPRING_SNAPPY } from '../../utils/motion';
 
 export default function Topbar({ onMenuClick }) {

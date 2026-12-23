@@ -314,20 +314,43 @@ setAiStatus('completed');
   };
 
   useEffect(() => {
-  loadAudit();
+  let active = true;
 
-  const loadSubscription = async () => {
-    try {
-      const response = await api.get('/subscriptions/me');
-      setSubscription(response.data.data);
-    } catch (err) {
-      console.error('Subscription loading error:', err);
-    } finally {
-      setSubscriptionLoading(false);
+  const init = async () => {
+    const [auditRes, subRes] = await Promise.allSettled([
+      api.get(`/audits/${id}`),
+      api.get('/subscriptions/me'),
+    ]);
+
+    if (!active) return;
+
+    if (auditRes.status === 'fulfilled') {
+      const loadedAudit = auditRes.value.data.audit;
+      setAudit(loadedAudit);
+      setAiSuggestions(loadedAudit.aiSuggestions || null);
+      setAiStatus(loadedAudit.aiStatus || 'not_required');
+      setError('');
+    } else {
+      setError(
+        auditRes.reason?.response?.data?.message ||
+        'Unable to load this SEO report.'
+      );
     }
+    setLoading(false);
+
+    if (subRes.status === 'fulfilled') {
+      setSubscription(subRes.value.data.data);
+    } else {
+      console.error('Subscription loading error:', subRes.reason);
+    }
+    setSubscriptionLoading(false);
   };
 
-  loadSubscription();
+  init();
+
+  return () => {
+    active = false;
+  };
 }, [id]);
 
 const hasAiSuggestions = Boolean(aiSuggestions);
